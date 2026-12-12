@@ -11,9 +11,8 @@ League of Legends'a yeni başlayanların kendilerine uygun "main" şampiyonu bul
 5. **Sonuç**: sana en uygun 3 şampiyon ve nedenleri.
 
 ## Site bölümleri
-- **Ana sayfa**: test, şampiyon arama ve rehberlere giriş.
-- **Şampiyonlar** (`#/champions`, `#/champion/<Id>`): her şampiyonun yetenekleri; seçilen şampiyonlarda yeni başlayanlar için önerilen rünler, eşyalar, sihirdar büyüleri, yetenek sırası ve ipuçları. Öneriler `data/builds.js` dosyasındadır.
-- **Rehberler** (`#/guides`): koridorlar ve roller, minyon kesme, görüş. Metinler `data/guides.js` dosyasındadır.
+- **Ana sayfa**: teste ve şampiyonlara giriş, şampiyon arama.
+- **Şampiyonlar** (`#champions`, `#champion-<Id>`): her şampiyonun yetenekleri; seçilen şampiyonlarda önerilen rünler, eşyalar, sihirdar büyüleri, yetenek sırası ve ipuçları (şampiyonlar sırayla ekleniyor). Öneriler `data/builds.js` dosyasındadır.
 
 10 dil desteklenir. Hesap veya kişisel veri istemez; ilerleme yalnızca tarayıcında (localStorage) tutulur.
 
