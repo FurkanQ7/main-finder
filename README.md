@@ -14,7 +14,7 @@ League of Legends'a yeni başlayanların kendilerine uygun "main" şampiyonu bul
 - **Ana sayfa**: teste ve şampiyonlara giriş, şampiyon arama.
 - **Şampiyonlar** (`#champions`, `#champion-<Id>`): her şampiyonun yetenekleri; seçilen şampiyonlarda önerilen rünler, eşyalar, sihirdar büyüleri, yetenek sırası ve ipuçları (şampiyonlar sırayla ekleniyor). Öneriler `data/builds.js` dosyasındadır.
 
-10 dil desteklenir. Hesap veya kişisel veri istemez; ilerleme yalnızca tarayıcında (localStorage) tutulur.
+7 dil desteklenir (İngilizce, Türkçe, İspanyolca, Portekizce, Fransızca, Rusça, Korece). Hesap veya kişisel veri istemez; ilerleme yalnızca tarayıcında (localStorage) tutulur.
 
 ## Veri
 Şampiyon bilgileri ve görselleri Riot Games'in herkese açık [Data Dragon](https://developer.riotgames.com/docs/lol#data-dragon) servisinden alınır. Sınıf, rol, zorluk eşleştirmeleri ve sorular bu projenin kendi yorumudur.
