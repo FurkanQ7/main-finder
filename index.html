@@ -385,7 +385,6 @@ textarea.finput{min-height:90px;resize:vertical;font-size:15px}
 .mu{align-items:stretch}.mu,.mu h3,.mu li,.mu ul{text-align:start}.mu ul{display:block;margin:0 0 4px;max-width:none}.mu li b{display:inline;margin:0}.mu .irow{justify-content:flex-start}.cpicks .cpl{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 4px}.mu h3{margin:16px 0 6px}.muv{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;padding:10px 14px;border-inline-start:4px solid;margin-bottom:6px}.muv b{font-size:20px;font-family:var(--fh,inherit)}.muv span{color:var(--mute)}.muv.good{border-color:#0ac8b9;background:rgba(10,200,185,.08)}.muv.bad{border-color:#e84057;background:rgba(232,64,87,.08)}.muv.even{border-color:#c8aa6e;background:rgba(200,170,110,.08)}.mug{color:#0ac8b9}.mub{color:#e84057}.muplan b{color:var(--g2)}details.cdet{margin-top:14px}details.cdet>summary{cursor:pointer;padding:12px 16px;border:1px solid var(--gl);color:var(--g2);font-weight:700;list-style-position:inside}details.cdet[open]>summary{margin-bottom:12px}
 .gtags{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.gtags b{font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border:1px solid var(--gl);color:var(--g2)}
 .dlysteps{display:flex;gap:8px;margin:6px 0 4px}.dlysteps span{width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--gl);color:var(--mute);font-weight:700}.dlysteps .on{border-color:#0ac8b9;color:#f0e6d2}.dlysteps .ok{background:rgba(10,200,185,.18);color:#0ac8b9}.dlysteps .no{background:rgba(232,64,87,.15);color:#e84057}.dlyp{align-items:stretch;text-align:start}.dlyb{display:flex;flex-wrap:wrap;gap:16px;align-items:center}.dlyw{display:flex;gap:18px;flex-wrap:wrap}.dlyw>span{display:flex;flex-direction:column;align-items:center;gap:4px}.dlyg{display:flex;flex-wrap:wrap;gap:6px}.dlyg>span{display:flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border:1px solid}.dlyg .no{border-color:rgba(232,64,87,.6);background:rgba(232,64,87,.1)}.dlyg .ok{border-color:#0ac8b9;background:rgba(10,200,185,.12)}.dlyh{display:flex;flex-wrap:wrap;gap:8px 16px;padding:8px 12px;border-inline-start:3px solid #c8aa6e;background:rgba(200,170,110,.08)}.dlyin{max-width:460px}.dlyres{font-size:17px;margin:4px 0}.dlyres.ok{color:#0ac8b9}.dlyres.no{color:#e84057}.dlytw{overflow-x:auto}.dlyt{border-collapse:separate;border-spacing:4px;min-width:640px}.dlyt th{font-size:12px;color:var(--mute);text-align:start;font-weight:600}.dlyt td{padding:6px 8px;font-size:14px}.dlyt .dcn{display:flex;align-items:center;gap:8px;white-space:nowrap}.dc.ok{background:rgba(10,200,185,.25)}.dc.part{background:rgba(200,170,110,.3)}.dc.no{background:rgba(232,64,87,.22)}.dlyend{align-items:stretch;text-align:start}.dlyrow{display:flex;gap:14px;flex-wrap:wrap}.dlyrow a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 14px;border:1px solid var(--gl);text-decoration:none;color:var(--ink)}.dlyend .dlyrow a{color:var(--g2)}.dlyend .dlyrow a.ok{border-color:#0ac8b9}.dlyend .dlyrow a.no{border-color:#e84057;color:var(--mute)}.dlysh{background:rgba(1,10,19,.6);border:1px solid var(--gl);padding:10px 12px;font-family:inherit;white-space:pre-wrap;margin:0}.dlyst{display:flex;gap:24px;margin:6px 0 0}.dlyst span{display:flex;flex-direction:column;color:var(--mute);font-size:13px}.dlyst b{font-size:24px;color:#f0e6d2}
-.dlytest{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px;padding:10px 12px;border:1px dashed #e84057}.dlytest b{color:#e84057;letter-spacing:.1em}.dlytest span{color:var(--mute);font-size:13px}
 .dlysk{position:relative;overflow:hidden;width:100%;max-width:720px;aspect-ratio:1215/717;border:1px solid var(--gl);background:#0a1428}.dlysk img,.dlypx{width:100%;height:100%;object-fit:cover;display:block}.dlypx{image-rendering:pixelated}.dlypx.sharp{image-rendering:auto}.dlysks{display:flex;flex-wrap:wrap;gap:6px}.dlysks .fb:disabled{opacity:1;cursor:default}.dlysks .fb.ok{border-color:#0ac8b9;background:rgba(10,200,185,.45);color:#fff}.dlysks .fb.no{border-color:#e84057;background:rgba(232,64,87,.5);color:#fff}.dlyskf{display:none;position:absolute;inset:0;place-items:center;text-align:center;padding:16px;color:var(--mute)}.dlysk.fail img,.dlysk.fail canvas{display:none}.dlysk.fail .dlyskf{display:grid}
 </style>
 
@@ -2219,8 +2218,7 @@ function muGuide(A,B,fA,fB,muIt,f1,f2){
 
 // ----- günlük meydan okuma -----
 const DLY_START=Date.UTC(2026,11,12);
-const dOff=()=>{try{return +localStorage.getItem('mf-daily-off')||0}catch(e){return 0}};
-const dDate=()=>{const d=new Date();d.setDate(d.getDate()+dOff());return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dDate=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dNum=ds=>{const[y,m,d]=ds.split('-').map(Number);return Math.round((Date.UTC(y,m-1,d)-DLY_START)/864e5)+1};
 const dHash=str=>{let h=2166136261;for(const ch of str){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 const dRng=seed=>()=>{seed=(seed+0x6D2B79F5)|0;let t2=Math.imul(seed^seed>>>15,1|seed);t2=t2+Math.imul(t2^t2>>>7,61|t2)^t2;return((t2^t2>>>14)>>>0)/4294967296};
@@ -2238,7 +2236,7 @@ function dlyInit(practice){const day=dDate();
   DLY.cur=DLY.r.findIndex(x=>!x.done);if(DLY.cur<0)DLY.cur=3}
 function dlyStats(){const o=dlyLoad();return o.st||{played:0,streak:0,best:0,last:'',wins:0}}
 function dlyFinish(){if(DLY.practice)return;const o=dlyLoad(),st=o.st||{played:0,streak:0,best:0,last:'',wins:0};if(st.last===DLY.day)return;
-  const y=new Date();y.setDate(y.getDate()-1+dOff());const yd=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');
+  const y=new Date();y.setDate(y.getDate()-1);const yd=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');
   const won=DLY.r.filter(x=>x.won).length;st.played++;st.wins+=won;st.streak=(st.last===yd?st.streak:0)+1;st.best=Math.max(st.best,st.streak);st.last=DLY.day;o.st=st;try{localStorage.setItem('mf-daily',JSON.stringify(o))}catch(e){}}
 const dTag=c=>(c.tags||[]).map(tg=>{const k=Object.keys(CL).find(k=>CL[k].en===tg);return k?cn(k):tg});
 const dLn=id=>{const c=findC(id);return c?lanesOf(c):[]};
@@ -2301,8 +2299,6 @@ async function pgDaily(){const tok=RTOK;if(!champs.length){SITEV.innerHTML=waitM
      ${DLY.practice?'':`<p class="dlyst"><span><b>${st.played}</b>${t('Oynanan gün')}</span><span><b>${st.streak}</b>${t('Seri')}</span><span><b>${st.best}</b>${t('En iyi seri')}</span></p><p class="note" id="dlycd"></p>`}</div>`}
   else{html=`<div class="dlysteps">${[0,1,2].map(i=>`<span class="${i===DLY.cur?'on':DLY.r[i].done?(DLY.r[i].won?'ok':'no'):''}">${i+1}</span>`).join('')}</div>`+await dRound(DLY.cur)}
   if(tok!==RTOK)return;
-  // GEÇİCİ TEST DÜĞMELERİ (Furkan istedi; yayından önce kaldırılacak)
-  html+=`<div class="dlytest"><b>TEST</b><button class="btn ghost sm" data-dly="t-reset">Bugünü sıfırla</button><button class="btn ghost sm" data-dly="t-next">Sonraki güne geç</button><button class="btn ghost sm" data-dly="t-clear">Her şeyi sıfırla</button><span>${t('Günlük')} #${dNum(dDate())} · ${dDate()}</span></div>`;
   SITEV.innerHTML=top+html;
   const cd=document.getElementById('dlycd');if(cd){const upd=()=>{if(!document.body.contains(cd))return;const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);const s=Math.max(0,Math.floor((m-n)/1000));cd.textContent=t('Yeni bulmaca: {t}',{t:[s/3600|0,(s%3600)/60|0,s%60].map(x=>String(x).padStart(2,'0')).join(':')});setTimeout(upd,1000)};upd()}
   const inp=document.getElementById('dlyq'),box=document.getElementById('dlyr');
@@ -2318,9 +2314,6 @@ async function pgDaily(){const tok=RTOK;if(!champs.length){SITEV.innerHTML=waitM
     if(k==='next'){DLY.cur++;pgDaily()}
     else if(k==='give'){e.preventDefault();const R=DLY.r[DLY.cur];R.done=true;R.won=false;if(DLY.cur===2)dlyFinish();dlySave();pgDaily()}
     else if(k==='practice'){dlyInit(true);pgDaily()}
-    else if(k==='t-reset'){const o=dlyLoad();delete o.day;delete o.r;if(o.st&&o.st.last===dDate()){const y=new Date();y.setDate(y.getDate()-1+dOff());o.st.played=Math.max(0,o.st.played-1);o.st.streak=Math.max(0,o.st.streak-1);o.st.last=o.st.streak?y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0'):''}try{localStorage.setItem('mf-daily',JSON.stringify(o))}catch(_){}DLY=null;pgDaily()}
-    else if(k==='t-next'){try{localStorage.setItem('mf-daily-off',dOff()+1)}catch(_){}DLY=null;pgDaily()}
-    else if(k==='t-clear'){try{localStorage.removeItem('mf-daily');localStorage.removeItem('mf-daily-off')}catch(_){}DLY=null;pgDaily()}
     else if(k==='today'){DLY=null;pgDaily()}
     else if(k==='copy'){const tx=dShare();(navigator.clipboard?navigator.clipboard.writeText(tx):Promise.reject()).then(()=>{b.textContent=t('Kopyalandı')}).catch(()=>{const r=document.createRange();r.selectNodeContents(SITEV.querySelector('.dlysh'));getSelection().removeAllRanges();getSelection().addRange(r)})}};
 }
