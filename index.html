@@ -270,6 +270,10 @@ textarea.finput{min-height:90px;resize:vertical;font-size:15px}
 .spb{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;width:70px;font-size:12px;color:var(--mute);text-align:center}.spb img{width:44px;height:44px;border:1px solid #3c3c41;background:#1e2328}.spb.on{color:var(--g2)}.spb.on img{border-color:var(--cy);box-shadow:0 0 0 2px var(--cy),0 0 12px rgba(10,200,185,.6)}
 .gtip{position:fixed;z-index:999;pointer-events:none;background:#010a13;border:1px solid #c8aa6e;box-shadow:0 8px 30px rgba(0,0,0,.6);padding:10px 12px;color:var(--g2);font-size:13px;line-height:1.4}
 .gtip.hide{display:none}.gth{display:flex;gap:10px;align-items:center}.gth img,.gth .ph0{width:40px;height:40px;flex:none;border:1px solid #785a28}.gth b{display:block;font-size:15px;color:#f0e6d2}.gth small{color:#c8aa6e}.gtip p{margin:8px 0 0;color:#a09b8c}
+.shopcats{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 4px;border-bottom:1px solid rgba(200,170,110,.25)}
+.scb{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:6px;padding:8px 12px;color:var(--mute);font-size:14px;font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px}
+.scb:hover{color:var(--g2)}.scb.on{color:var(--g2);border-bottom-color:#c8aa6e;background:linear-gradient(0deg,rgba(200,170,110,.12),transparent)}.scb .bi{font-size:18px;line-height:1;filter:grayscale(.3)}
+.scb:focus-visible{outline:2px solid var(--cy)}
 </style>
 
 </head>
@@ -1739,15 +1743,15 @@ async function runeData(){let rj=null;try{rj=await ddD('runesReforged.json')}cat
   if(rj&&rj.length){const all={},trees={};rj.forEach(T=>{trees[T.id]={name:T.name,icon:T.icon,slots:T.slots.map(s=>s.runes.map(r=>r.id))};T.slots.forEach(s=>s.runes.forEach(r=>all[r.id]={name:r.name,icon:r.icon,d:stripH(r.shortDesc)}))});return {trees,all}}
   const all={},trees={};Object.entries(RTREE).forEach(([id,sl])=>{trees[id]={name:RSNAP.trees[id],icon:'',slots:sl};sl.flat().forEach(r=>all[r]={name:RSNAP.r[r]||r,icon:'',d:''})});return {trees,all}}
 // eşya listesi: canlıda item.json (Sihirdar Vadisi, tamamlanmış eşyalar + botlar + başlangıç), yoksa buildlerdeki adlar
-let ITEMLIST=null;
-async function itemData(){if(ITEMLIST&&ITEMLIST.lang===LANG)return ITEMLIST;let d=null;try{d=(await ddD('item.json')).data}catch(e){}
+let ITEMLIST=null;window.__it=()=>ITEMLIST;
+async function itemData(){if(ITEMLIST&&ITEMLIST.lang===LANG)return ITEMLIST;let d=null,en={};try{d=(await ddD('item.json')).data}catch(e){}try{if(d)en=(await ddD('item.json','en_US')).data}catch(e){}
   let L=[];
   if(d){const seen=new Set();for(const [id,v] of Object.entries(d)){if(!v.maps||!v.maps['11']||!v.gold||v.gold.purchasable===false||v.requiredChampion||v.inStore===false)continue;if(+id>=220000)continue;
       const tg=v.tags||[],boots=tg.includes('Boots'),fin=!(v.into&&v.into.length),start=v.gold.total<=500&&!(v.from&&v.from.length);
       if(tg.includes('Trinket')||tg.includes('Consumable')&&!/Potion/.test(v.name||''))continue;
       if(!(fin&&v.gold.total>=900)&&!(boots&&v.gold.total>=900)&&!start)continue;
-      if(seen.has(v.name))continue;seen.add(v.name);L.push({id,name:v.name,gold:v.gold.total,desc:stripH(v.plaintext||''),full:stripH(String(v.description||'').replace(/<br\s*\/?>/gi,' · ').replace(/<\/(stats|li|passive|active)>/gi,' · ')).replace(/(\s·\s*)+/g,' · ').replace(/^ · | · $/g,'').slice(0,420),ok:true,start:start&&!fin?true:start})}}
-  else{const n=new Set();Object.values(BLD).forEach(b=>Object.entries(b.items||{}).forEach(([g,a])=>a.forEach(([,nm])=>{if(!n.has(nm)){n.add(nm);L.push({id:0,name:nm,gold:null,desc:'',ok:false,start:g==='start'})}})))}
+      if(seen.has(v.name))continue;seen.add(v.name);L.push({id,name:v.name,gold:v.gold.total,desc:stripH(v.plaintext||''),full:stripH(String(v.description||'').replace(/<br\s*\/?>/gi,' · ').replace(/<\/(stats|li|passive|active)>/gi,' · ')).replace(/(\s·\s*)+/g,' · ').replace(/^ · | · $/g,'').slice(0,420),ok:true,start:start&&!fin?true:start,cat:v.gold.total<900?[]:catOf(v,(en[id]||v).name)})}}
+  else{const n=new Set();Object.values(BLD).forEach(b=>Object.entries(b.items||{}).forEach(([g,a])=>a.forEach(([,nm])=>{if(!n.has(nm)){n.add(nm);L.push({id:0,name:nm,gold:null,desc:'',ok:false,start:g==='start',cat:g==='start'?[]:g==='boots'?['boots']:(ICAT[nm]||[])})}})))}
   L.sort((a,b)=>a.name.localeCompare(b.name,LANG));ITEMLIST={lang:LANG,list:L};return ITEMLIST}
 const sqImg=(x,sz=40)=>x&&x.ok?`<img alt="" loading="lazy" width="${sz}" height="${sz}" src="${DD}/cdn/${esc(VER)}/img/item/${esc(x.id)}.png" onerror="${hideImg}">`:'<span class="ph0"></span>';
 const rImg=ic=>ic?`<img alt="" loading="lazy" src="${DD}/cdn/img/${esc(ic)}" onerror="${hideImg}">`:'';
@@ -1824,13 +1828,13 @@ async function pgBuild(arg){const tok=RTOK;const L=mbLoad();
       <h4 class="muh">${t('Başlangıç')}</h4><div class="mslots">${[0,1,2].map(i=>slot(MB.start[i],i,'st')).join('')}</div>
       <h4 class="muh" style="margin-top:12px">${t('Tam build (6 eşya)')}</h4><div class="mslots">${MB.items.map((x,i)=>slot(x,i,'it')).join('')}</div>
       <div class="sbox" style="margin-top:14px;max-width:460px"><input id="miq" class="finput" autocomplete="off" placeholder="${ea(t('Eşya ara…'))}" value="${ea(MBQ)}"></div>
-      <div class="fbar" id="mif"><button class="fb${MBF==='all'?' on':''}" data-f="all" aria-pressed="${MBF==='all'}">${t('Tüm eşyalar')}</button><button class="fb${MBF==='start'?' on':''}" data-f="start" aria-pressed="${MBF==='start'}">${t('Başlangıç eşyaları')}</button></div>
+      <div class="shopcats" id="mif" role="tablist">${ICATS.map(k=>`<button class="scb${MBF===k?' on':''}" role="tab" aria-selected="${MBF===k}" data-f="${k}">${CL[k]?ico(k,22,CL[k].col):k==='boots'?'<svg class="bi" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 3h6v9l6 4v4H5v-3l3-2Z" fill="none" stroke="#c8aa6e" stroke-width="1.6" stroke-linejoin="round"/></svg>':'<svg class="bi" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10 3h4v5l4 7a4 4 0 0 1-3.5 6h-5A4 4 0 0 1 6 15l4-7Z" fill="none" stroke="#c8aa6e" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.5 15h9" stroke="#e84057" stroke-width="1.6"/></svg>'}<span>${CL[k]?esc(cn(k)):k==='boots'?t('Botlar'):t('Başlangıç')}</span></button>`).join('')}</div>
       <div id="mil" class="mil"></div>${D.it.list.length&&!D.it.list[0].ok?`<p class="note">${t('Eşya resimleri ve tam liste Riot Data Dragon’dan gelir; şu an önerilen buildlerdeki eşyalar gösteriliyor.')}</p>`:''}</div>
      <div class="panel full"><h3 class="ph">${t('Notlar')}</h3><textarea id="mbnote" class="finput" rows="3" maxlength="600" placeholder="${ea(t('Bu buildi ne zaman kullanırsın? Kısa bir not yaz (isteğe bağlı).'))}">${esc(MB.note)}</textarea></div>
      </div>
      <div class="mbsave"><button class="btn" data-act="save">${t('Buildi kaydet')}</button><a class="btn ghost" href="#builds">${t('Vazgeç')}</a><span class="note" id="svmsg" aria-live="polite"></span></div>`};
   const drawItems=()=>{const box=document.getElementById('mil');if(!box)return;const q=MBQ.trim().toLocaleLowerCase(LANG);
-    let L=D.it.list.filter(x=>MBF==='start'?x.start:!x.start||x.gold>=900);if(q)L=L.filter(x=>x.name.toLocaleLowerCase(LANG).includes(q));
+    let L=q?D.it.list.filter(x=>!x.start||x.gold>=900||MBF==='start'):D.it.list.filter(x=>MBF==='start'?x.start:(x.cat||[]).includes(MBF));if(q)L=L.filter(x=>x.name.toLocaleLowerCase(LANG).includes(q));
     box.innerHTML=L.slice(0,120).map(x=>`<button class="mitem" data-pick="${ea(x.name)}" data-tip="i:${ea(x.name)}">${sqImg(x,40)}<span>${esc(x.name)}</span>${x.gold?`<small>${x.gold}</small>`:''}</button>`).join('')||`<p class="note">${t('Eşya bulunamadı.')}</p>`};
   const msg=(id,s)=>{const m=document.getElementById(id);if(m)m.textContent=s};
   const bind=()=>{const c=findC(MB.champ);
@@ -1864,14 +1868,24 @@ async function pgBuild(arg){const tok=RTOK;const L=mbLoad();
       else if(el.dataset.it!=null){MB.items[+el.dataset.it]=null}
       else if(el.dataset.f){MBF=el.dataset.f;re=true}
       else if(el.dataset.pick){const x=D.it.list.find(z=>z.name===el.dataset.pick);if(!x)return;
-        if(x.start&&MBF==='start'){if(MB.start.length<3)MB.start.push(x);else{msg('svmsg','');}}
+        if(x.start&&(MBF==='start'||!(x.cat||[]).length)){if(MB.start.length<3)MB.start.push(x);else{msg('svmsg','');}}
         else{const j=MB.items.findIndex(z=>!z);if(j<0){alert(t('Altı yuva da dolu. Önce bir eşyayı çıkar.'));return}MB.items[j]=x}}
       else re=false;
       if(re){const ae=document.activeElement&&document.activeElement.id;draw();scrollTo({top:y});if(ae==='miq'){const q=document.getElementById('miq');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}}};
   };
   draw();
 }
-let MBF='all';
+let MBF='fig';
+const ICAT={"Black Cleaver": ["fig"], "Death's Dance": ["fig"], "Sterak's Gage": ["fig"], "Spear of Shojin": ["fig"], "Trinity Force": ["fig"], "Eclipse": ["fig"], "Sundered Sky": ["fig"], "Maw of Malmortius": ["fig"], "Endless Hunger": ["fig"], "Ravenous Hydra": ["fig"], "Titanic Hydra": ["fig"], "Stridebreaker": ["fig"], "Experimental Hexplate": ["fig"], "Overlord's Bloodmail": ["fig"], "Hullbreaker": ["fig"], "Spirit Visage": ["fig", "tank"], "Guardian Angel": ["fig", "mar"], "Serylda's Grudge": ["fig", "ass"], "Iceborn Gauntlet": ["fig", "tank"], "Bloodthirster": ["fig", "mar"], "Kraken Slayer": ["fig", "mar"], "Blade of the Ruined King": ["fig", "mar"], "Wit's End": ["fig", "mar"], "Terminus": ["fig", "mar"], "Dusk and Dawn": ["fig"], "Profane Hydra": ["fig", "ass"], "Riftmaker": ["fig", "mag"], "Hextech Gunblade": ["fig", "mag"], "Statikk Shiv": ["fig", "mar"], "Infinity Edge": ["mar"], "The Collector": ["mar", "ass"], "Lord Dominik's Regards": ["mar", "ass"], "Mortal Reminder": ["mar"], "Immortal Shieldbow": ["mar"], "Navori Flickerblade": ["mar"], "Yun Tal Wildarrows": ["mar"], "Runaan's Hurricane": ["mar"], "Phantom Dancer": ["mar"], "Rapid Firecannon": ["mar"], "Guinsoo's Rageblade": ["mar"], "Essence Reaver": ["mar"], "Mercurial Scimitar": ["mar"], "Fiendhunter Bolts": ["mar"], "Hubris": ["mar", "ass"], "Youmuu's Ghostblade": ["ass"], "Voltaic Cyclosword": ["ass"], "Axiom Arc": ["ass"], "Edge of Night": ["ass"], "Serpent's Fang": ["ass"], "Umbral Glaive": ["ass"], "Bastionbreaker": ["ass"], "Opportunity": ["ass"], "Luden's Companion": ["mag"], "Shadowflame": ["mag"], "Rabadon's Deathcap": ["mag"], "Zhonya's Hourglass": ["mag"], "Void Staff": ["mag"], "Banshee's Veil": ["mag"], "Liandry's Torment": ["mag"], "Rylai's Crystal Scepter": ["mag"], "Morellonomicon": ["mag"], "Stormsurge": ["mag"], "Malignance": ["mag"], "Blackfire Torch": ["mag"], "Cryptbloom": ["mag"], "Lich Bane": ["mag"], "Nashor's Tooth": ["mag"], "Mejai's Soulstealer": ["mag"], "Horizon Focus": ["mag"], "Rod of Ages": ["mag"], "Seraph's Embrace": ["mag"], "Hextech Rocketbelt": ["mag"], "Cosmic Drive": ["mag"], "Actualizer": ["mag"], "Bloodletter's Curse": ["mag"], "Archangel's Staff": ["mag"], "Muramana": ["mag"], "Thornmail": ["tank"], "Sunfire Aegis": ["tank"], "Hollow Radiance": ["tank"], "Jak'Sho, The Protean": ["tank"], "Randuin's Omen": ["tank"], "Dead Man's Plate": ["tank"], "Force of Nature": ["tank"], "Kaenic Rookern": ["tank"], "Frozen Heart": ["tank"], "Heartsteel": ["tank"], "Unending Despair": ["tank"], "Warmog's Armor": ["tank"], "Protoplasm Harness": ["tank"], "Abyssal Mask": ["tank"], "Fimbulwinter": ["tank", "sup"], "Knight's Vow": ["tank", "sup"], "Locket of the Iron Solari": ["tank", "sup"], "Zeke's Convergence": ["tank", "sup"], "World Atlas": ["sup"], "Shurelya's Battlesong": ["sup"], "Redemption": ["sup"], "Mikael's Blessing": ["sup"], "Moonstone Renewer": ["sup"], "Ardent Censer": ["sup"], "Staff of Flowing Water": ["sup"], "Echoes of Helia": ["sup"], "Dawncore": ["sup"], "Imperial Mandate": ["sup"], "Bandlepipes": ["sup"], "Diadem of Songs": ["sup"], "Trailblazer": ["sup"], "Celestial Opposition": ["sup"], "Solstice Sleigh": ["sup"], "Bloodsong": ["sup"], "Dream Maker": ["sup"], "Zaz'Zak's Realmspike": ["sup"]};
+const ICATS=['fig','mar','ass','mag','tank','sup','boots','start'];
+function catOf(v,enName){const c=new Set(ICAT[enName]||[]);const tg=v&&v.tags||[];
+  if(tg.includes('Boots'))c.add('boots');
+  if(v&&!c.size){const has=x=>tg.includes(x),dmg=has('Damage'),ap=has('SpellDamage'),hp=has('Health'),def=has('Armor')||has('SpellBlock');
+    if(has('GoldPer')||(has('ManaRegen')&&!dmg&&!ap&&(has('Aura')||has('Active'))))c.add('sup');
+    if(ap)c.add('mag');if(has('CriticalStrike')||has('AttackSpeed')&&dmg)c.add('mar');if(has('ArmorPenetration'))c.add('ass');
+    if(dmg&&(hp||def||has('LifeSteal')||has('SpellVamp')||has('AbilityHaste'))&&!has('CriticalStrike'))c.add('fig');
+    if((hp||def)&&!dmg&&!ap)c.add('tank');if(!c.size)c.add(dmg?'fig':'tank')}
+  return [...c]}
 
 route();
 
