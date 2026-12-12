@@ -232,8 +232,8 @@ html[lang=zh] body,html[lang=ja] body,html[lang=ko] body,html[lang=ar] body{font
 
 </head>
 <body>
-<nav class="topnav"><div class="navin"><a class="logo" href="#/"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 1 16 12 12 23 8 12Z" fill="none" stroke="#c8aa6e" stroke-width="1.6"/><path d="M1 12 12 9 23 12 12 15Z" fill="none" stroke="#c8aa6e" stroke-opacity=".6"/><circle cx="12" cy="12" r="3" fill="#0ac8b9"/></svg><span data-t="Main Finder">Main Finder</span></a>
-<div class="links"><a href="#/" data-r="home" data-t="Ana sayfa">Ana sayfa</a><a href="#/test" data-r="test" data-t="Main'ini bul">Main'ini bul</a><a href="#/champions" data-r="champions" data-t="Şampiyonlar">Şampiyonlar</a><a href="#/guides" data-r="guides" data-t="Rehberler">Rehberler</a></div>
+<nav class="topnav"><div class="navin"><a class="logo" href="#home"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 1 16 12 12 23 8 12Z" fill="none" stroke="#c8aa6e" stroke-width="1.6"/><path d="M1 12 12 9 23 12 12 15Z" fill="none" stroke="#c8aa6e" stroke-opacity=".6"/><circle cx="12" cy="12" r="3" fill="#0ac8b9"/></svg><span data-t="Main Finder">Main Finder</span></a>
+<div class="links"><a href="#home" data-r="home" data-t="Ana sayfa">Ana sayfa</a><a href="#test" data-r="test" data-t="Main'ini bul">Main'ini bul</a><a href="#champions" data-r="champions" data-t="Şampiyonlar">Şampiyonlar</a><a href="#guides" data-r="guides" data-t="Rehberler">Rehberler</a></div>
 <select id="lang" aria-label="Language"></select></div></nav>
 <div id="site" class="band hide"></div>
 <div id="testv" class="hide">
@@ -1491,13 +1491,13 @@ function finalAll(){view=finalAll;
    ${AIM?`<p class="hy" style="margin-top:12px">${t('Arenada Q isabet oranın {p} idi.',{p:pc(Math.round(acc*100))})} ${AIM==='low'?t('Bu yüzden nişanlı yeteneği daha affedici, kolay isabet eden şampiyonları biraz öne aldık.'):t('İsabetin iyi; zor nişanlı yetenekleri olan şampiyonları biraz öne aldık.')}</p>`:''}
    ${DOD?`<p class="hy" style="margin-top:12px">${t('Arenada saldırıların {p} kadarından kaçtın.',{p:pc(Math.round(DG*100))})} ${DOD==='high'?t('Kaçışın iyi; hareketli şampiyonları biraz öne aldık.'):t('Saldırılardan pek kaçamadın; biraz daha dayanıklı şampiyonları öne aldık.')}</p>`:''}
    <div class="pod">${rows.slice(0,3).map((r,i)=>{const c=r.c,u=cur[c.id];return `<article class="c r${i+1}" style="background:linear-gradient(180deg,rgba(9,13,22,.80),rgba(9,13,22,.96) 55%),url('${DD}/cdn/img/champion/splash/${esc(c.id)}_0.jpg') center top/cover"><span class="rk">${t('{n}. sıra',{n:i+1})}</span>
-    <div class="hd">${img(c)}<div><h3 lang="en"><a href="#/champion/${esc(c.id)}">${esc(c.name)}</a></h3>${c.title?`<small>${esc(c.title)}</small>`:''}<span class="pct">${pc(pct(r))}</span> <small style="display:inline">${t('uyum')}</small></div></div>
+    <div class="hd">${img(c)}<div><h3 lang="en"><a href="#champion-${esc(c.id)}">${esc(c.name)}</a></h3>${c.title?`<small>${esc(c.title)}</small>`:''}<span class="pct">${pc(pct(r))}</span> <small style="display:inline">${t('uyum')}</small></div></div>
     <div class="chips">${c.tags.map(tg=>{const ck=Object.keys(CL).find(k=>CL[k].en===tg);return `<span class="chip">${ck?ico(ck,14,CL[ck].col)+' ':''}${esc(ck?cn(ck):tg)}</span>`}).join('')}${RR.filter(r=>roleFit(c,r)>=1).map(r=>`<span class="chip">${rico(r,14)} ${rn(r)}</span>`).join('')||u.lanes.map(l=>`<span class="chip">${ico(l,14)} ${t(LN[l][0])}</span>`).join('')}</div>
     <ul>${r.why.slice(0,[5,4,3][i]).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
     ${r.cw.length?`<p class="excl" style="margin:0"><b>${t('İsteklerine uyanlar:')}</b> ${r.cw.map(esc).join(', ')}.</p>`:''}
-    <div class="stats">${bar(t('Saldırı'),c.a)}${bar(t('Savunma'),c.d)}${bar(t('Büyü'),c.m)}${bar(t('Zorluk'),c.diff)}</div><a class="btn ghost glink" href="#/champion/${esc(c.id)}">${t('Rünler, eşyalar ve ipuçları')}</a></article>`}).join('')}</div>
+    <div class="stats">${bar(t('Saldırı'),c.a)}${bar(t('Savunma'),c.d)}${bar(t('Büyü'),c.m)}${bar(t('Zorluk'),c.diff)}</div><a class="btn ghost glink" href="#champion-${esc(c.id)}">${t('Rünler, eşyalar ve ipuçları')}</a></article>`}).join('')}</div>
    <p class="hy" style="margin-top:18px;text-align:center">${t('1. sıra tek doğru cevap değil. Bu şampiyonları oynayarak dene, aralarından kendi tarzına en uygun olanı bul.')}</p>
-   <h3 style="margin:22px 0 12px">${t('Sırada bekleyenler')}</h3><div class="alt">${rows.slice(3,10).map(r=>`<a class="a" href="#/champion/${esc(r.c.id)}">${img(r.c)}<div><b>${esc(r.c.name)}</b><small>${pc(pct(r))} ${t('uyum')}</small></div></a>`).join('')}</div>`;
+   <h3 style="margin:22px 0 12px">${t('Sırada bekleyenler')}</h3><div class="alt">${rows.slice(3,10).map(r=>`<a class="a" href="#champion-${esc(r.c.id)}">${img(r.c)}<div><b>${esc(r.c.name)}</b><small>${pc(pct(r))} ${t('uyum')}</small></div></a>`).join('')}</div>`;
   document.querySelectorAll('.road li')[3].classList.add('on');scrollTo({top:l4.offsetTop-20,behavior:'smooth'})}
 l4.addEventListener('click',e=>{const b=e.target.closest('[data-l4]');if(b){a4[q4]=+b.dataset.l4;q4++;renderL4();return}
   if(e.target.id==='b4'&&q4){q4--;renderL4();return}
@@ -1538,7 +1538,7 @@ const splashImg=id=>`${DD}/cdn/img/champion/splash/${encodeURIComponent(id)}_0.j
 const waitMsg=()=>`<p class="note" style="margin-top:24px">${t('Veri yükleniyor…')}</p>`;
 
 function route(){
-  const h=(location.hash||'#/').replace(/^#\/?/,''),parts=h.split('/').map(x=>{try{return decodeURIComponent(x)}catch(e){return x}}),a=parts[0]||'home',b=parts[1]||'';
+  let h=(location.hash||'').replace(/^#\/?/,'');try{h=decodeURIComponent(h)}catch(e){}const m=h.match(/^(champion|guide)[-\/](.+)$/),a=m?m[1]:(h.replace(/\/$/,'')||'home'),b=m?m[2]:'';
   const test=a==='test',prev=ROUTE;ROUTE=a;RTOK++;
   TESTV.classList.toggle('hide',!test);SITEV.classList.toggle('hide',test);
   document.querySelectorAll('.links a[data-r]').forEach(x=>x.classList.toggle('on',x.dataset.r===a||(x.dataset.r==='champions'&&a==='champion')||(x.dataset.r==='guides'&&a==='guide')));
@@ -1552,27 +1552,27 @@ addEventListener('hashchange',route);
 const matchC=q=>{q=q.trim().toLocaleLowerCase(LANG);if(!q)return[];const n=s=>String(s).toLocaleLowerCase(LANG);
   return champs.filter(c=>n(c.name).includes(q)||n(c.id).includes(q)).sort((x,y)=>(n(y.name).startsWith(q)-n(x.name).startsWith(q))||x.name.localeCompare(y.name,LANG))};
 function bindSearch(inp,box){let sel=0,res=[];
-  const draw=()=>{res=matchC(inp.value).slice(0,8);sel=0;box.innerHTML=res.map((c,i)=>`<a href="#/champion/${ea(c.id)}" class="${i===sel?'on':''}">${cimg(c,36)}<span><b>${esc(c.name)}</b>${c.title?`<small>${esc(c.title)}</small>`:''}</span>${BLD[c.id]?`<em>${t('Rehber var')}</em>`:''}</a>`).join('')||(inp.value.trim()?`<p class="note" style="padding:10px 14px;margin:0">${t('Şampiyon bulunamadı.')}</p>`:'');box.classList.toggle('hide',!box.innerHTML)};
+  const draw=()=>{res=matchC(inp.value).slice(0,8);sel=0;box.innerHTML=res.map((c,i)=>`<a href="#champion-${ea(c.id)}" class="${i===sel?'on':''}">${cimg(c,36)}<span><b>${esc(c.name)}</b>${c.title?`<small>${esc(c.title)}</small>`:''}</span>${BLD[c.id]?`<em>${t('Rehber var')}</em>`:''}</a>`).join('')||(inp.value.trim()?`<p class="note" style="padding:10px 14px;margin:0">${t('Şampiyon bulunamadı.')}</p>`:'');box.classList.toggle('hide',!box.innerHTML)};
   inp.addEventListener('input',draw);
   inp.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!res.length)return;sel=(sel+(e.key==='ArrowDown'?1:res.length-1))%res.length;box.querySelectorAll('a').forEach((a,i)=>a.classList.toggle('on',i===sel))}
-    else if(e.key==='Enter'&&res[sel]){location.hash='#/champion/'+res[sel].id}else if(e.key==='Escape'){box.classList.add('hide')}});
+    else if(e.key==='Enter'&&res[sel]){location.hash='#champion-'+res[sel].id}else if(e.key==='Escape'){box.classList.add('hide')}});
   document.addEventListener('click',e=>{if(!e.target.closest('.sbox'))box.classList.add('hide')});
   inp.addEventListener('focus',()=>{if(inp.value.trim())draw()})}
 
 const featCard=(href,ic,h,p,cta)=>`<a class="fc" href="${href}"><span class="fi">${ic}</span><h3>${h}</h3><p>${p}</p><span class="more">${cta} <i aria-hidden="true">›</i></span></a>`;
-const champCard=c=>`<a class="cc" href="#/champion/${ea(c.id)}" style="background-image:url('${loadImg(c.id)}')"><h3>${esc(c.name)}</h3>${c.title?`<small>${esc(c.title)}</small>`:''}<div class="chips" style="margin-top:8px">${chipsOf(c)}</div></a>`;
-const guideCard=g=>featCard('#/guide/'+g.id,ico(g.icon,30),esc(Lx(g.title)),esc(Lx(g.intro)),t('Rehberi oku'));
+const champCard=c=>`<a class="cc" href="#champion-${ea(c.id)}" style="background-image:url('${loadImg(c.id)}')"><h3>${esc(c.name)}</h3>${c.title?`<small>${esc(c.title)}</small>`:''}<div class="chips" style="margin-top:8px">${chipsOf(c)}</div></a>`;
+const guideCard=g=>featCard('#guide-'+g.id,ico(g.icon,30),esc(Lx(g.title)),esc(Lx(g.intro)),t('Rehberi oku'));
 
 function pgHome(){
   const feat=Object.keys(BLD).map(findC).filter(Boolean);
   SITEV.innerHTML=`<section class="hh"><div><p class="kicker">League of Legends</p><h1>${t('Main Finder')}</h1>
     <p class="sub">${t('Yeni başlayanlar için LoL rehberi. Sana uygun şampiyonu bul, rünlerini ve eşyalarını öğren, oyunun temellerini kavra.')}</p>
-    <div class="acts" style="margin-top:20px;max-width:560px"><a class="btn" href="#/test">${t('Main şampiyonunu bul')}</a><a class="btn ghost" href="#/champions">${t('Şampiyonlara göz at')}</a></div></div>
+    <div class="acts" style="margin-top:20px;max-width:560px"><a class="btn" href="#test">${t('Main şampiyonunu bul')}</a><a class="btn ghost" href="#champions">${t('Şampiyonlara göz at')}</a></div></div>
     <div class="panel"><label class="ph" for="hs">${ico('mag',22)} ${t('Şampiyon ara')}</label><div class="sbox"><input id="hs" class="finput" autocomplete="off" placeholder="${ea(t('Şampiyon adı yaz…'))}"><div id="hsr" class="sres hide"></div></div>
       <p class="note" style="margin:0">${champs.length?t('{n} şampiyon',{n:champs.length})+' · ':''}${t('Rün, eşya ve yetenek resimleri Riot Data Dragon üzerinden gelir.')}</p></div></section>
-   <div class="feat">${featCard('#/test',ico('S',30),t('Main şampiyonunu bul'),t('Oyun tarzını ölçen kısa bir test ve üç mini oyun. Sonunda sana en uygun üç şampiyonu önerir.'),t('Testi başlat'))}
-     ${featCard('#/champions',ico('fig',30),t('Şampiyon rehberleri'),t('Her şampiyon için yetenekler; seçtiklerimiz için önerilen rünler, eşyalar, yetenek sırası ve ipuçları.'),t('Şampiyonlara göz at'))}
-     ${featCard('#/guides',ico('J',30),t('Başlangıç rehberleri'),t('Koridorlar, roller, minyon kesme ve görüş. Oyunu ilk kez öğrenenler için kısa yazılar.'),t('Rehberleri oku'))}</div>
+   <div class="feat">${featCard('#test',ico('S',30),t('Main şampiyonunu bul'),t('Oyun tarzını ölçen kısa bir test ve üç mini oyun. Sonunda sana en uygun üç şampiyonu önerir.'),t('Testi başlat'))}
+     ${featCard('#champions',ico('fig',30),t('Şampiyon rehberleri'),t('Her şampiyon için yetenekler; seçtiklerimiz için önerilen rünler, eşyalar, yetenek sırası ve ipuçları.'),t('Şampiyonlara göz at'))}
+     ${featCard('#guides',ico('J',30),t('Başlangıç rehberleri'),t('Koridorlar, roller, minyon kesme ve görüş. Oyunu ilk kez öğrenenler için kısa yazılar.'),t('Rehberleri oku'))}</div>
    <h2 class="sh">${t('Rehberli şampiyonlar')}</h2><p class="shp">${t('Yeni başlayanlar için seçtiğimiz rünler, eşyalar ve ipuçları.')}</p>
    <div class="cgrid">${feat.map(champCard).join('')||waitMsg()}</div>
    <h2 class="sh">${t('Başlangıç rehberleri')}</h2><p class="shp">${t('Oyunu ilk kez öğrenenler için kısa yazılar.')}</p>
@@ -1590,7 +1590,7 @@ function pgChamps(){
    <div id="cgr" class="tgrid"></div>`;
   const draw=()=>{const q=CF.q.trim();let L=q?matchC(q):champs.slice().sort((a,b)=>a.name.localeCompare(b.name,LANG));
     if(CF.cls)L=L.filter(c=>c.tags.includes(CL[CF.cls].en));if(CF.only)L=L.filter(c=>BLD[c.id]);
-    document.getElementById('cgr').innerHTML=L.map(c=>`<a class="tile" href="#/champion/${ea(c.id)}">${BLD[c.id]?`<i class="bd" title="${ea(t('Rehber var'))}"></i>`:''}${cimg(c,64)}<span>${esc(c.name)}</span></a>`).join('')||(champs.length?`<p class="note">${t('Şampiyon bulunamadı.')}</p>`:waitMsg())};
+    document.getElementById('cgr').innerHTML=L.map(c=>`<a class="tile" href="#champion-${ea(c.id)}">${BLD[c.id]?`<i class="bd" title="${ea(t('Rehber var'))}"></i>`:''}${cimg(c,64)}<span>${esc(c.name)}</span></a>`).join('')||(champs.length?`<p class="note">${t('Şampiyon bulunamadı.')}</p>`:waitMsg())};
   draw();
   const q=document.getElementById('cq');q.addEventListener('input',()=>{CF.q=q.value;draw()});
   SITEV.querySelector('.fbar').addEventListener('click',e=>{const b=e.target.closest('.fb');if(!b)return;
@@ -1598,6 +1598,9 @@ function pgChamps(){
 }
 
 // ----- şampiyon sayfası -----
+// Data Dragon'a ulaşılamazsa (önizleme, bağlantı yok) adlar için küçük yedek
+const RSNAP={trees:{8000:'Precision',8100:'Domination',8200:'Sorcery',8300:'Inspiration',8400:'Resolve'},r:{8112:'Electrocute',8128:'Dark Harvest',9923:'Hail of Blades',8126:'Cheap Shot',8139:'Taste of Blood',8143:'Sudden Impact',8137:'Sixth Sense',8140:'Grisly Mementos',8141:'Deep Ward',8135:'Treasure Hunter',8105:'Relentless Hunter',8106:'Ultimate Hunter',8351:'Glacial Augment',8360:'Unsealed Spellbook',8369:'First Strike',8306:'Hextech Flashtraption',8304:'Magical Footwear',8321:'Cash Back',8313:'Triple Tonic',8352:'Time Warp Tonic',8345:'Biscuit Delivery',8347:'Cosmic Insight',8410:'Approach Velocity',8316:'Jack Of All Trades',8005:'Press the Attack',8008:'Lethal Tempo',8021:'Fleet Footwork',8010:'Conqueror',9101:'Absorb Life',9111:'Triumph',8009:'Presence of Mind',9104:'Legend: Alacrity',9105:'Legend: Haste',9103:'Legend: Bloodline',8014:'Coup de Grace',8017:'Cut Down',8299:'Last Stand',8437:'Grasp of the Undying',8439:'Aftershock',8465:'Guardian',8446:'Demolish',8463:'Font of Life',8401:'Shield Bash',8429:'Conditioning',8444:'Second Wind',8473:'Bone Plating',8451:'Overgrowth',8453:'Revitalize',8242:'Unflinching',8214:'Summon Aery',8229:'Arcane Comet',8230:"Stormraider's Surge",8992:'Deathfire Touch',8224:'Axiom Arcanist',8226:'Manaflow Band',8275:'Nimbus Cloak',8210:'Transcendence',8234:'Celerity',8233:'Absolute Focus',8237:'Scorch',8232:'Waterwalking',8236:'Gathering Storm'}};
+const SPSNAP={SummonerFlash:'Flash',SummonerHaste:'Ghost',SummonerDot:'Ignite',SummonerHeal:'Heal',SummonerSmite:'Smite',SummonerExhaust:'Exhaust',SummonerTeleport:'Teleport',SummonerBarrier:'Barrier'};
 const SHARD={5008:['StatModsAdaptiveForceIcon.png','Uyarlanabilir güç'],5005:['StatModsAttackSpeedIcon.png','Saldırı hızı'],5007:['StatModsCDRScalingIcon.png','Yetenek hızı'],
   5010:['StatModsMovementSpeedIcon.png','Hareket hızı'],5001:['StatModsHealthScalingIcon.png','Seviyeyle artan can'],5011:['StatModsHealthPlusIcon.png','Can'],5013:['StatModsTenacityIcon.png','Direnç ve yavaşlama direnci']};
 const hideImg="this.style.visibility='hidden'";
@@ -1613,16 +1616,16 @@ const itemEl=it=>`<div class="it" title="${ea(it.desc||it.name)}">${it.ok?`<img 
 
 async function pgChamp(id){
   const tok=RTOK,c=findC(id);
-  if(!c){SITEV.innerHTML=champs.length?`<div class="panel" style="margin-top:24px"><h2>${t('Şampiyon bulunamadı.')}</h2><p><a href="#/champions">${t('Şampiyonlara göz at')}</a></p></div>`:waitMsg();return}
+  if(!c){SITEV.innerHTML=champs.length?`<div class="panel" style="margin-top:24px"><h2>${t('Şampiyon bulunamadı.')}</h2><p><a href="#champions">${t('Şampiyonlara göz at')}</a></p></div>`:waitMsg();return}
   const b=BLD[c.id];
-  SITEV.innerHTML=`<p class="crumb"><a href="#/champions">${t('Şampiyonlar')}</a> <i aria-hidden="true">›</i> ${esc(c.name)}</p>
+  SITEV.innerHTML=`<p class="crumb"><a href="#champions">${t('Şampiyonlar')}</a> <i aria-hidden="true">›</i> ${esc(c.name)}</p>
    <section class="cban" style="background-image:url('${splashImg(c.id)}')"><div class="cbi">
      <h1>${esc(c.name)}</h1>${c.title?`<p class="ctitle">${esc(c.title)}</p>`:''}<div class="chips">${chipsOf(c)}</div>
      <p class="blurb" id="cblurb"></p>
      <div class="stats cst">${[['Saldırı',c.a],['Savunma',c.d],['Büyü',c.m],['Zorluk',c.diff]].map(([l,v])=>`<span>${t(l)}</span><div><i style="width:${Math.max(0,Math.min(10,v))*10}%"></i></div>`).join('')}</div></div></section>
    ${b?`<p class="why"><b>${t('Neden yeni başlayanlar için iyi?')}</b> ${esc(Lx(b.why))}</p>`:`<p class="why">${t('Bu şampiyon için rün ve eşya rehberi henüz hazır değil. Şimdilik yeteneklerini ve Riot’un ipuçlarını görebilirsin.')}</p>`}
    <div id="cbody">${waitMsg()}</div>
-   <div class="next" style="margin-top:20px"><h3>${t('Bu şampiyon sana uygun mu?')}</h3><p>${t('Main Finder testi oyun tarzına göre sana en uygun şampiyonları bulur.')}</p><a class="btn" href="#/test">${t('Testi başlat')}</a></div>`;
+   <div class="next" style="margin-top:20px"><h3>${t('Bu şampiyon sana uygun mu?')}</h3><p>${t('Main Finder testi oyun tarzına göre sana en uygun şampiyonları bulur.')}</p><a class="btn" href="#test">${t('Testi başlat')}</a></div>`;
   const [cj,rj,sj,items]=await Promise.allSettled([ddD(`champion/${c.id}.json`),b?ddD('runesReforged.json'):null,b?ddD('summoner.json'):null,
     b?Promise.all(['start','core','boots','sit'].map(g=>itemsResolve(b.items[g]||[]))):null]).then(a=>a.map(x=>x.status==='fulfilled'?x.value:null));
   if(tok!==RTOK)return;
@@ -1633,14 +1636,15 @@ async function pgChamp(id){
   let html='';
   if(b){
     // rünler
-    let runes=`<p class="note">${t('Rün bilgisi yüklenemedi.')}</p>`;
-    if(rj){const tree=id=>rj.find(x=>x.id===id),all={};rj.forEach(T=>T.slots.forEach(s=>s.runes.forEach(r=>all[r.id]=r)));
+    let runes='',rq=rj;
+    if(!rq){rq=Object.entries(RSNAP.trees).map(([id,n])=>({id:+id,name:n,icon:'',slots:[{runes:Object.entries(RSNAP.r).map(([i,m])=>({id:+i,name:m,icon:'',shortDesc:''}))}]}))}
+    {const rj=rq;const tree=id=>rj.find(x=>x.id===id),all={};rj.forEach(T=>T.slots.forEach(s=>s.runes.forEach(r=>all[r.id]=r)));
       const P=tree(b.runes.p),S=tree(b.runes.s),ru=(id,big)=>{const r=all[id];return r?`<div class="ru${big?' ks':''}" title="${ea(stripH(r.shortDesc))}"><img alt="" loading="lazy" src="${DD}/cdn/img/${esc(r.icon)}" onerror="${hideImg}"><span>${esc(r.name)}</span></div>`:''};
       const th=T=>T?`<div class="rtree"><img alt="" src="${DD}/cdn/img/${esc(T.icon)}" onerror="${hideImg}">${esc(T.name)}</div>`:'';
       runes=`<div class="rcols"><div class="rl">${th(P)}${ru(b.runes.ks,1)}${b.runes.pr.map(x=>ru(x)).join('')}</div>
         <div class="rl">${th(S)}${b.runes.sr.map(x=>ru(x)).join('')}<div class="rtree" style="margin-top:8px">${t('Ek özellikler')}</div><div class="rl shards">${b.runes.sh.map(x=>{const s=SHARD[x];return s?`<div class="ru"><img alt="" src="${DD}/cdn/img/perk-images/StatMods/${s[0]}" onerror="${hideImg}"><span>${t(s[1])}</span></div>`:''}).join('')}</div></div></div>`}
     // büyüler
-    const spells=b.spells.map(k=>{const s=sj&&sj.data&&sj.data[k];return `<div class="it"><img alt="" src="${DD}/cdn/${esc(VER)}/img/spell/${esc(k)}.png" onerror="${hideImg}"><span>${esc(s?s.name:k.replace('Summoner',''))}</span></div>`}).join('');
+    const spells=b.spells.map(k=>{const s=sj&&sj.data&&sj.data[k];return `<div class="it"><img alt="" src="${DD}/cdn/${esc(VER)}/img/spell/${esc(k)}.png" onerror="${hideImg}"><span>${esc(s?s.name:(SPSNAP[k]||k.replace('Summoner','')))}</span></div>`}).join('');
     // yetenek sırası
     const seq=skillSeq(b.skills.first,b.skills.max);
     const sk=`<div class="prio"><span class="note">${t('Öncelik')}:</span>${b.skills.max.map((k,i)=>`${i?'<i aria-hidden="true">›</i>':''}<b>${spIco(k)}${k}</b>`).join('')}</div>
@@ -1658,7 +1662,7 @@ async function pgChamp(id){
     const ab=(img,key,n,d)=>`<div class="ab"><img alt="" loading="lazy" src="${img}" onerror="${hideImg}"><div><h4><i>${key}</i>${esc(n)}</h4><p>${esc(stripH(d))}</p></div></div>`;
     html+=`<div class="cg2"><div class="panel${b?' full':''}"><h3 class="ph">${t('Yetenekler')}</h3><div class="abil">${ab(`${DD}/cdn/${esc(VER)}/img/passive/${esc(cd.passive.image.full)}`,t('Pasif'),cd.passive.name,cd.passive.description)}${sp.map((s,i)=>ab(`${DD}/cdn/${esc(VER)}/img/spell/${esc(s.image.full)}`,KEYS[i],s.name,s.description)).join('')}</div></div>
       ${!b&&cd.allytips&&cd.allytips.length?`<div class="panel"><h3 class="ph">${t('Riot’un ipuçları')}</h3><ul class="tips">${cd.allytips.map(x=>`<li>${esc(stripH(x))}</li>`).join('')}</ul></div>`:''}</div>`;
-  } else if(!b) html+=`<p class="note">${t('Şampiyon bilgisi yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.')}</p>`;
+  } else html+=`<p class="note">${t('Şampiyon bilgisi yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.')}</p>`;
   document.getElementById('cbody').innerHTML=html;
 }
 
@@ -1670,12 +1674,12 @@ function pgGuide(id){
   const i=GDS.findIndex(g=>g.id===id),g=GDS[i];if(!g){pgGuides();return}
   const feat=k=>Object.keys(BLD).filter(x=>BLD[x].lanes.includes(k)).map(findC).filter(Boolean);
   const nx=GDS[(i+1)%GDS.length];
-  SITEV.innerHTML=`<p class="crumb"><a href="#/guides">${t('Rehberler')}</a> <i aria-hidden="true">›</i> ${esc(Lx(g.title))}</p>
+  SITEV.innerHTML=`<p class="crumb"><a href="#guides">${t('Rehberler')}</a> <i aria-hidden="true">›</i> ${esc(Lx(g.title))}</p>
    <article class="gart"><h1 class="gh">${esc(Lx(g.title))}</h1><p class="sub">${esc(Lx(g.intro))}</p>
    ${g.sections.map(s=>{const f=s.k?feat(s.k):[];return `<section class="gsec">${s.k?`<span class="gi">${ico(s.k,26)}</span>`:'<span class="gi gd"></span>'}<div><h3>${esc(Lx(s.h))}</h3><p>${esc(Lx(s.p))}</p>
-     ${f.length?`<p class="note gch">${t('Rehberli şampiyonlar')}: ${f.map(c=>`<a href="#/champion/${ea(c.id)}">${cimg(c,28)} ${esc(c.name)}</a>`).join(' ')}</p>`:''}</div></section>`}).join('')}
-   ${g.tip?`<div class="next" style="margin-top:24px"><p style="margin-top:0">${esc(Lx(g.tip))}</p><a class="btn" href="#/test">${t('Testi başlat')}</a></div>`:''}
-   <p style="margin-top:28px"><a class="btn ghost" href="#/guide/${ea(nx.id)}">${t('Sonraki rehber')}: ${esc(Lx(nx.title))}</a></p></article>`}
+     ${f.length?`<p class="note gch">${t('Rehberli şampiyonlar')}: ${f.map(c=>`<a href="#champion-${ea(c.id)}">${cimg(c,28)} ${esc(c.name)}</a>`).join(' ')}</p>`:''}</div></section>`}).join('')}
+   ${g.tip?`<div class="next" style="margin-top:24px"><p style="margin-top:0">${esc(Lx(g.tip))}</p><a class="btn" href="#test">${t('Testi başlat')}</a></div>`:''}
+   <p style="margin-top:28px"><a class="btn ghost" href="#guide-${ea(nx.id)}">${t('Sonraki rehber')}: ${esc(Lx(nx.title))}</a></p></article>`}
 route();
 
 }
