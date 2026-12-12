@@ -11,8 +11,14 @@ League of Legends'a yeni başlayanların kendilerine uygun "main" şampiyonu bul
 5. **Sonuç**: sana en uygun 3 şampiyon ve nedenleri.
 
 ## Site bölümleri
-- **Ana sayfa**: teste ve şampiyonlara giriş, şampiyon arama.
-- **Şampiyonlar** (`#champions`, `#champion-<Id>`): her şampiyonun yetenekleri; seçilen şampiyonlarda önerilen rünler, eşyalar, sihirdar büyüleri, yetenek sırası ve ipuçları (şampiyonlar sırayla ekleniyor). Öneriler `data/builds.js` dosyasındadır.
+- **Ana sayfa**: teste ve bölümlere giriş, şampiyon arama, son yama özeti.
+- **Main'ini bul** (`#test`): yukarıdaki test.
+- **Şampiyonlar** (`#champions`, `#champion-<Id>`): 173 şampiyonun tanıtımı, kostümleri, yetenekleri, meta rünleri, eşyaları, yetenek sırası, counterları ve duruma göre eşyalar (`data/builds.js`, `data/counters.js`).
+- **Eşleşme** (`#compare-<Sen>-<Rakip>`): kendi şampiyonun ve rakibin için avantajlar, dikkat edilecek yetenekler, maç içi plan ve eşya önerisi.
+- **Tier listesi** (`#tiers`): her koridor ve elo için güç sıralaması (`data/tiers.js`, her yama güncellenir).
+- **Yama notları** (`#patch`): son yamada güçlenen ve zayıflayan şampiyonlar (`data/patch.js`).
+- **Oyunlar** (`#games`): Günlük Meydan Okuma (`#daily`) ve Draft Koçu Oyunu (`#draft`).
+- **Buildlerim** (`#builds`): kendi buildini oluştur ve tarayıcında sakla.
 
 7 dil desteklenir (İngilizce, Türkçe, İspanyolca, Portekizce, Fransızca, Rusça, Korece). Hesap veya kişisel veri istemez; ilerleme yalnızca tarayıcında (localStorage) tutulur.
 
