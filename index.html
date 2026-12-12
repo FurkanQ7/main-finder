@@ -2257,7 +2257,7 @@ const DSK={};
 async function dSkin(id){const key=(DLY.practice?'p':'d')+DLY.day+id;if(key in DSK)return DSK[key];
   let j=null;try{j=await ddD(`champion/${id}.json`)}catch(e){}
   const cd=j&&j.data&&j.data[id];if(!cd||!cd.skins){return DSK[key]=null}
-  const L=cd.skins.filter(x=>x.num>0&&x.name&&x.name!=='default'),rnd=dRng(dHash(key));if(!L.length)return DSK[key]=null;
+  const L=cd.skins.filter(x=>x.num>0&&x.name&&x.name!=='default'&&x.parentSkin==null&&!/\([^)]*\)\s*$/.test(x.name)),rnd=dRng(dHash(key));if(!L.length)return DSK[key]=null;
   const sk=L[Math.floor(rnd()*L.length)],c=findC(id),nm=[cd.name,c&&c.name].filter(Boolean);
   let mask=sk.name;nm.forEach(n=>{mask=mask.split(n).join('___')});
   return DSK[key]={list:L.map(x=>({num:x.num,name:x.name})),num:sk.num,name:sk.name,mask,fx:Math.round(25+rnd()*50),fy:Math.round(20+rnd()*45)}}
@@ -2381,7 +2381,7 @@ function curveSvg(v){const W=300,H=110,X=[30,150,270],Y=v.map(n=>H-18-(n/10)*(H-
 function pcText(v){const m=v.indexOf(Math.max(...v));return t(['Erken oyunda en güçlü; avantajı erken kullanıp oyunu çabuk bitirmeye çalış.','Orta oyunda en güçlü; ilk eşyaları tamamlayınca kavgalara katıl.','Geç oyunda en güçlü; erken riskten kaçın, sabırla güçlen.'][m])}
 function introPanel(c,cd){const v=powerCurve(c.id);
   const story=cd&&cd.blurb?`<p>${esc(stripH(cd.blurb))}</p>`:`<p class="muted">${t('Hikâye Riot Data Dragon’dan yüklenir.')}</p>`;
-  const sk=cd&&Array.isArray(cd.skins)?cd.skins:[];
+  const sk=cd&&Array.isArray(cd.skins)?cd.skins.filter(x=>x.num===0||(x.parentSkin==null&&!/\([^)]*\)\s*$/.test(x.name||''))):[];
   const skins=sk.length?`<div class="skins">${sk.map(k=>`<button class="skin" data-skin="${k.num}" data-sname="${ea(k.num?k.name:t('Varsayılan'))}" title="${ea(k.num?k.name:t('Varsayılan'))}"><img alt="" loading="lazy" src="${DD}/cdn/img/champion/loading/${encodeURIComponent(c.id)}_${k.num}.jpg" onerror="${hideImg}"><span>${esc(k.num?k.name:t('Varsayılan'))}</span></button>`).join('')}</div>`:`<p class="muted">${t('Kostüm görselleri Riot Data Dragon’dan yüklenir.')}</p>`;
   return `<section class="panel intro"><h2>${t('Şampiyon tanıtımı')}</h2><div class="ig"><div class="story"><h3>${t('Hikâye')}</h3>${story}</div>
    <div class="pcurve"><h3>${t('Güç eğrisi')}</h3>${curveSvg(v)}<p>${pcText(v)} <span class="muted">${t('(Kendi değerlendirmemiz.)')}</span></p></div></div>
