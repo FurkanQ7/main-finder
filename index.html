@@ -2272,7 +2272,6 @@ async function dRound(i){const id=DLY.ans[i],c=findC(id),R=DLY.r[i];if(!c)return
   else if(i===2){const sk=await dSkin(id),sg=R.sg||[],wrong=R.g.filter(g=>g!==id).length;
     const PX=[10,14,20,28,40,56,80,115,170],px=R.done||R.cw?0:PX[Math.min(wrong,PX.length-1)];
     if(sk){clue=`<p class="note" style="margin:0 0 8px">${R.cw&&!R.done?t('Doğru şampiyon! Şimdi bu hangi kostüm?'):R.cw?t('Doğru şampiyon!'):t('Bu kostüm hangi şampiyonun? Her yanlış tahminde resim biraz daha netleşir.')}</p><div class="dlysk"><canvas class="dlypx" data-src="${DD}/cdn/img/champion/splash/${encodeURIComponent(id)}_${sk.num}.jpg" data-px="${px}"></canvas><span class="dlyskf">${t('Kostüm resmi bu önizlemede yüklenemiyor; canlı sitede görünür.')}</span></div>`;
-      if(!R.cw&&!R.done&&R.g.length>=5)clue+=`<div class="dlyh"><span><b>${t('İlk harf')}:</b> <span lang="en">${esc(c.name[0])}</span></span></div>`;
       if(R.cw)clue+=`<div class="dlysks">${sk.list.map(x=>`<button class="fb ${R.done&&x.num===sk.num?'ok':sg.includes(x.num)?'no':''}" data-dsk="${x.num}"${R.done?' disabled':''} lang="en">${esc(x.name)}</button>`).join('')}</div>`;
       if(R.done&&R.cw)clue+=`<p class="dlyres ${R.sk?'ok':'no'}" style="font-size:15px">${R.sk?t('Kostümü de bildin!'):t('Kostümü bilemedin.')} ${t('Kostüm')}: <b lang="en">${esc(sk.name)}</b></p>`;
       else if(R.done)clue+=`<p class="note" style="margin:6px 0 0">${t('Kostüm')}: <b lang="en">${esc(sk.name)}</b></p>`}
