@@ -13,8 +13,11 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const env = (k, d) => (process.env[k] === undefined || process.env[k] === '' ? d : process.env[k]);
-const KEY = env('RIOT_API_KEY', '');
-if (!KEY) { console.error('RIOT_API_KEY is missing'); process.exit(1); }
+const KEY = env('RIOT_API_KEY', '').trim().replace(/^["']+|["']+$/g, '').replace(/^X-Riot-Token:\s*/i, '').trim();
+if (!KEY) { console.error('RIOT_API_KEY is missing (repo Settings > Secrets and variables > Actions)'); process.exit(1); }
+// safe hint about the key, never the key itself
+const KEY_HINT = `key length ${KEY.length}, starts with RGAPI-: ${KEY.startsWith('RGAPI-')}, looks like RGAPI-<uuid>: ${/^RGAPI-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(KEY)}`;
+console.log(KEY_HINT);
 const REGIONS = env('REGIONS', 'euw1,kr,na1,tr1').split(',').map(s => s.trim()).filter(Boolean);
 const PLAYERS = +env('PLAYERS', 40), MATCHES = +env('MATCHES', 15);
 const RATE_10S = +env('RATE_10S', 450), RATE_10M = +env('RATE_10M', 27000);
@@ -50,7 +53,10 @@ async function riot(host, p) {
     if (r.status === 429) { await sleep((+(r.headers.get('retry-after') || 5)) * 1000 + 200); continue; }
     if (r.status >= 500) { await sleep(2000 * (tries + 1)); continue; }
     if (r.status === 404) return null;
-    if (r.status === 401 || r.status === 403) throw new Error('API key rejected (' + r.status + ')');
+    if (r.status === 401 || r.status === 403) {
+      let msg = ''; try { msg = JSON.stringify(await r.json()); } catch (_) {}
+      throw new Error(`API key rejected (${r.status}) on ${host}${p.split('?')[0]} ${msg} | ${KEY_HINT}. 401 = Riot does not know this key (wrong value pasted?), 403 = key expired or not allowed (dev keys expire every 24h: regenerate and update the secret).`);
+    }
     if (!r.ok) return null;
     return r.json();
   }
@@ -152,6 +158,7 @@ function addMatch(m, elo, tl) {
 }
 
 console.log(`patch ${PATCH} (ddragon ${ver}), regions ${REGIONS.join(',')}`);
+await riot(REGIONS[0], '/lol/status/v4/platform-data'); // fails fast with a clear message if the key is bad
 outer:
 for (const pf of REGIONS) {
   const rg = ROUTE[pf]; if (!rg) { console.warn('unknown region', pf); continue; }
