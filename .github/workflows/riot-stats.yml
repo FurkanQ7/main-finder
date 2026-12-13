@@ -33,7 +33,7 @@ jobs:
         run: |
           if [ "$MODE" = "test" ]; then
             # development / personal key: 100 requests per 2 minutes
-            export REGIONS=euw1 PLAYERS=3 MATCHES=5 RATE_10S=15 RATE_10M=480 MAX_REQ=900 MIN_BUILD=1000000
+            export REGIONS=euw1 PLAYERS=6 MATCHES=6 RATE_10S=15 RATE_2M=95 MAX_REQ=600 DRY_RUN=1
           fi
           node scripts/riot/collect.mjs
       - name: Check the site still loads the data
