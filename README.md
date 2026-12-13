@@ -3,6 +3,8 @@
 League of Legends'a yeni başlayanların kendilerine uygun "main" şampiyonu bulmasına yardım eden ücretsiz bir web uygulaması.
 *A free web app that helps new League of Legends players find a main champion.*
 
+**Site:** https://main-finder.vercel.app
+
 ## Nasıl çalışır?
 1. **Oyun tarzı testi**: kısa kişilik soruları sınıfını bulur (Nişancı, Dövüşçü, Tank, Büyücü, Suikastçı, Destek).
 2. **Mini oyunlar**: kendi şampiyonunu tasarla, düello hikâyesi ve serbest arena; tarzını (normal saldırı / yetenek) ve zorluk seviyeni belirler.
