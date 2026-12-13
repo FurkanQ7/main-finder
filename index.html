@@ -156,14 +156,14 @@ html[lang=zh] body,html[lang=ja] body,html[lang=ko] body,html[lang=ar] body{font
 .feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
 .fc{position:relative;overflow:hidden;isolation:isolate;min-height:190px;display:flex;flex-direction:column;gap:8px;padding:22px;text-decoration:none;color:var(--ink);background:linear-gradient(180deg,rgba(10,20,40,.94),rgba(1,10,19,.96));border:1px solid var(--gl);transition:border-color .2s,box-shadow .2s}
 .fc:hover{border-color:var(--g);box-shadow:0 0 24px rgba(200,170,110,.15)}
-.fc .fbg{position:absolute;inset:0;z-index:-1;background:center 22%/cover no-repeat;opacity:0;filter:saturate(.75);transition:opacity .6s,transform .6s}
+.fc .fbg{position:absolute;inset:0;z-index:-1;background:center 22%/cover no-repeat;opacity:0;filter:saturate(.75);transition:opacity 1.4s ease-in-out,transform .6s}
 .fc .fbg.on{opacity:.42}.fc:hover .fbg.on{opacity:.6;transform:scale(1.04)}
 .fc::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(1,10,19,.9) 0%,rgba(1,10,19,.5) 60%,rgba(1,10,19,.15) 100%);pointer-events:none}
 .fc .fi{color:var(--g)}
 body{position:relative;z-index:0}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--pgbg,none) center 18%/cover no-repeat;opacity:0;filter:saturate(.7) blur(1px);transition:opacity .9s;
- -webkit-mask-image:linear-gradient(180deg,#000 0,rgba(0,0,0,.55) 45%,transparent 85%);mask-image:linear-gradient(180deg,#000 0,rgba(0,0,0,.55) 45%,transparent 85%)}
-body.pgbg-on::before{opacity:.13}.fc h3{font-size:22px}.fc p{margin:0;color:var(--mute);flex:1}
+#pgbg{position:fixed;inset:0;z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,#000 0,rgba(0,0,0,.55) 45%,transparent 85%);mask-image:linear-gradient(180deg,#000 0,rgba(0,0,0,.55) 45%,transparent 85%)}
+#pgbg i{position:absolute;inset:0;background:center 18%/cover no-repeat;opacity:0;filter:saturate(.7) blur(1px);transition:opacity 1.6s ease-in-out}
+#pgbg i.on{opacity:.13}.fc h3{font-size:22px}.fc p{margin:0;color:var(--mute);flex:1}
 .fc .more{font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--cy)}
 .sh{margin:48px 0 6px}.shp{margin:0 0 18px;color:var(--mute)}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
@@ -1732,19 +1732,26 @@ function bindSearch(inp,box){let sel=0,res=[];
 
 const featCard=(href,ic,h,p,cta)=>`<a class="fc" href="${href}"><span class="fbg" aria-hidden="true"></span><h3>${h}</h3><p>${p}</p><span class="more">${cta} <i aria-hidden="true">›</i></span></a>`;
 /* random, non-chroma skin splash behind each feature card (faint) */
-const FBG={};
-async function rndSkin(id){try{let L=FBG[id];if(!L){const j=await ddD(`champion/${id}.json`),cd=j&&j.data&&j.data[id];L=FBG[id]=(cd&&cd.skins||[]).filter(x=>x.num>0&&x.parentSkin==null&&!/\([^)]*\)\s*$/.test(x.name||'')).map(x=>x.num)}
+/* random non-chroma skin splashes: skin lists cached in localStorage, images preloaded in a queue so a page/card gets one instantly */
+let FBG={};try{const o=JSON.parse(localStorage.getItem('mf-skins')||'{}');if(o.v===VER)FBG=o.d||{}}catch(e){}
+const saveFBG=()=>{try{localStorage.setItem('mf-skins',JSON.stringify({v:VER,d:FBG}))}catch(e){}};
+async function rndSkin(id){try{let L=FBG[id];if(!L){const j=await ddD(`champion/${id}.json`),cd=j&&j.data&&j.data[id];if(!cd)return 0;L=FBG[id]=(cd.skins||[]).filter(x=>x.num>0&&x.parentSkin==null&&!/\([^)]*\)\s*$/.test(x.name||'')).map(x=>x.num);saveFBG()}
   return L.length?L[Math.floor(Math.random()*L.length)]:0}catch(e){return 0}}
-/* faint random skin behind whole page (not on test, champion page, daily skin game) */
+async function prepSkin(){if(!champs.length)return null;const id=champs[Math.floor(Math.random()*champs.length)].id,num=await rndSkin(id);
+  const src=`${DD}/cdn/img/champion/splash/${encodeURIComponent(id)}_${num}.jpg`;
+  return new Promise(res=>{const im=new Image();im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>res(src))};im.onerror=()=>res(null);im.src=src})}
+const SKQ=[];let SKQN=0;
+function fillSkq(){if(!LIVE||!champs.length)return;while(SKQ.length+SKQN<9){SKQN++;prepSkin().then(u=>{SKQN--;if(u)SKQ.push(u)})}}
+async function takeSkin(){fillSkq();const u=SKQ.shift();if(u){fillSkq();return u}const v=await prepSkin();fillSkq();return v}
+/* faint random skin behind whole page (not on test, champion page, daily skin game), slow cross-fade */
 let PGBG_DONE=false;const PGBG_ON=['home','champions','games','draft','tiers','patch','compare','builds','build'];
-async function pageBg(a){const B=document.body;if(!champs.length)PGBG_DONE=false;if(!PGBG_ON.includes(a)||!champs.length){B.classList.remove('pgbg-on');return}
-  const tok=RTOK,id=champs[Math.floor(Math.random()*champs.length)].id,num=await rndSkin(id);if(tok!==RTOK)return;
-  const im=new Image();im.onload=()=>{if(tok!==RTOK)return;B.classList.remove('pgbg-on');setTimeout(()=>{B.style.setProperty('--pgbg',`url('${im.src}')`);B.classList.add('pgbg-on')},B.classList.contains('pgbg-on')?250:0)};
-  im.src=`${DD}/cdn/img/champion/splash/${encodeURIComponent(id)}_${num}.jpg`}
+function pgLayers(){let d=document.getElementById('pgbg');if(!d){d=document.createElement('div');d.id='pgbg';d.setAttribute('aria-hidden','true');d.innerHTML='<i></i><i></i>';document.body.prepend(d)}return [...d.children]}
+async function pageBg(a){const L=pgLayers(),cur=L.find(x=>x.classList.contains('on'));if(!champs.length)PGBG_DONE=false;
+  if(cur)cur.classList.remove('on');if(!PGBG_ON.includes(a)||!champs.length)return;
+  const tok=RTOK,u=await takeSkin();if(!u||tok!==RTOK)return;const nx=L.find(x=>x!==cur)||L[0];
+  L.forEach(x=>{if(x!==nx)x.classList.remove('on')});nx.style.backgroundImage=`url('${u}')`;requestAnimationFrame(()=>requestAnimationFrame(()=>nx.classList.add('on')))}
 async function fcBg(){const els=[...SITEV.querySelectorAll('.fc .fbg')];if(!els.length||!champs.length)return;const tok=RTOK;
-  const pool=champs.map(c=>c.id).sort(()=>Math.random()-.5).slice(0,els.length);
-  els.forEach(async(el,i)=>{const id=pool[i];if(!id)return;const num=await rndSkin(id);
-    if(tok!==RTOK)return;const im=new Image();im.onload=()=>{el.style.backgroundImage=`url('${im.src}')`;el.classList.add('on')};im.src=`${DD}/cdn/img/champion/splash/${encodeURIComponent(id)}_${num}.jpg`})}
+  els.forEach(async el=>{const u=await takeSkin();if(!u||tok!==RTOK)return;el.style.backgroundImage=`url('${u}')`;requestAnimationFrame(()=>el.classList.add('on'))})}
 
 function pgHome(){
     SITEV.innerHTML=`<section class="hh"><div><p class="kicker">League of Legends</p><h1>${t('Main Finder')}</h1>
