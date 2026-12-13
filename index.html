@@ -159,7 +159,11 @@ html[lang=zh] body,html[lang=ja] body,html[lang=ko] body,html[lang=ar] body{font
 .fc .fbg{position:absolute;inset:0;z-index:-1;background:center 22%/cover no-repeat;opacity:0;filter:saturate(.75);transition:opacity .6s,transform .6s}
 .fc .fbg.on{opacity:.42}.fc:hover .fbg.on{opacity:.6;transform:scale(1.04)}
 .fc::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(1,10,19,.9) 0%,rgba(1,10,19,.5) 60%,rgba(1,10,19,.15) 100%);pointer-events:none}
-.fc .fi{color:var(--g)}.fc h3{font-size:22px}.fc p{margin:0;color:var(--mute);flex:1}
+.fc .fi{color:var(--g)}
+body{position:relative;z-index:0}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--pgbg,none) center 18%/cover no-repeat;opacity:0;filter:saturate(.7) blur(1px);transition:opacity .9s;
+ -webkit-mask-image:linear-gradient(180deg,#000 0,rgba(0,0,0,.55) 45%,transparent 85%);mask-image:linear-gradient(180deg,#000 0,rgba(0,0,0,.55) 45%,transparent 85%)}
+body.pgbg-on::before{opacity:.13}.fc h3{font-size:22px}.fc p{margin:0;color:var(--mute);flex:1}
 .fc .more{font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--cy)}
 .sh{margin:48px 0 6px}.shp{margin:0 0 18px;color:var(--mute)}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
@@ -1708,9 +1712,10 @@ function route(){
   TESTV.classList.toggle('hide',!test);SITEV.classList.toggle('hide',test);
   document.querySelectorAll('.links a[data-r]').forEach(x=>x.classList.toggle('on',x.dataset.r===a||(x.dataset.r==='champions'&&a==='champion')||(x.dataset.r==='builds'&&a==='build')||(x.dataset.r==='games'&&(a==='draft'||a==='daily'))));
   SITEV.onclick=null;SITEV.onmouseover=null;SITEV.onkeydown=null;SITEV.oninput=null;
-  if(test){if(prev!=='test')scrollTo({top:0});return}
+  if(test){if(prev!=='test')scrollTo({top:0});pageBg(a);return}
   if(a==='champions')pgChamps();else if(a==='champion'&&b)pgChamp(b);else if(a==='tiers')pgTiers();else if(a==='patch')pgPatch();else if(a==='draft')pgDraft();else if(a==='games')pgGames();else if(a==='daily')pgDaily();else if(a==='compare')pgCompare(b);else if(a==='builds')pgBuilds();else if(a==='build'&&b)pgBuild(b);else pgHome();
   if(prev!==a||a==='champion'||a==='build'||a==='compare')scrollTo({top:0});
+  if(prev!==a||!PGBG_DONE){PGBG_DONE=true;pageBg(a)}
 }
 addEventListener('hashchange',route);
 
@@ -1728,11 +1733,17 @@ function bindSearch(inp,box){let sel=0,res=[];
 const featCard=(href,ic,h,p,cta)=>`<a class="fc" href="${href}"><span class="fbg" aria-hidden="true"></span><h3>${h}</h3><p>${p}</p><span class="more">${cta} <i aria-hidden="true">›</i></span></a>`;
 /* random, non-chroma skin splash behind each feature card (faint) */
 const FBG={};
+async function rndSkin(id){try{let L=FBG[id];if(!L){const j=await ddD(`champion/${id}.json`),cd=j&&j.data&&j.data[id];L=FBG[id]=(cd&&cd.skins||[]).filter(x=>x.num>0&&x.parentSkin==null&&!/\([^)]*\)\s*$/.test(x.name||'')).map(x=>x.num)}
+  return L.length?L[Math.floor(Math.random()*L.length)]:0}catch(e){return 0}}
+/* faint random skin behind whole page (not on test, champion page, daily skin game) */
+let PGBG_DONE=false;const PGBG_ON=['home','champions','games','draft','tiers','patch','compare','builds','build'];
+async function pageBg(a){const B=document.body;if(!champs.length)PGBG_DONE=false;if(!PGBG_ON.includes(a)||!champs.length){B.classList.remove('pgbg-on');return}
+  const tok=RTOK,id=champs[Math.floor(Math.random()*champs.length)].id,num=await rndSkin(id);if(tok!==RTOK)return;
+  const im=new Image();im.onload=()=>{if(tok!==RTOK)return;B.classList.remove('pgbg-on');setTimeout(()=>{B.style.setProperty('--pgbg',`url('${im.src}')`);B.classList.add('pgbg-on')},B.classList.contains('pgbg-on')?250:0)};
+  im.src=`${DD}/cdn/img/champion/splash/${encodeURIComponent(id)}_${num}.jpg`}
 async function fcBg(){const els=[...SITEV.querySelectorAll('.fc .fbg')];if(!els.length||!champs.length)return;const tok=RTOK;
   const pool=champs.map(c=>c.id).sort(()=>Math.random()-.5).slice(0,els.length);
-  els.forEach(async(el,i)=>{const id=pool[i];if(!id)return;let num=0;
-    try{let L=FBG[id];if(!L){const j=await ddD(`champion/${id}.json`),cd=j&&j.data&&j.data[id];L=FBG[id]=(cd&&cd.skins||[]).filter(x=>x.num>0&&x.parentSkin==null&&!/\([^)]*\)\s*$/.test(x.name||'')).map(x=>x.num)}
-      if(L.length)num=L[Math.floor(Math.random()*L.length)]}catch(e){}
+  els.forEach(async(el,i)=>{const id=pool[i];if(!id)return;const num=await rndSkin(id);
     if(tok!==RTOK)return;const im=new Image();im.onload=()=>{el.style.backgroundImage=`url('${im.src}')`;el.classList.add('on')};im.src=`${DD}/cdn/img/champion/splash/${encodeURIComponent(id)}_${num}.jpg`})}
 
 function pgHome(){
