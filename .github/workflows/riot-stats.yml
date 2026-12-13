@@ -1,0 +1,54 @@
+name: Riot stats (builds + tier list)
+
+on:
+  schedule:
+    - cron: '0 6 * * 4'   # every Thursday 06:00 UTC (09:00 Istanbul), the day after patch Wednesday
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'full = production key, test = small sample for a development key'
+        type: choice
+        options: [test, full]
+        default: test
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency: riot-stats
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Collect matches and rebuild data files
+        env:
+          RIOT_API_KEY: ${{ secrets.RIOT_API_KEY }}
+          MODE: ${{ github.event.inputs.mode || 'full' }}
+        run: |
+          if [ "$MODE" = "test" ]; then
+            # development / personal key: 100 requests per 2 minutes
+            export REGIONS=euw1 PLAYERS=3 MATCHES=5 RATE_10S=15 RATE_10M=480 MAX_REQ=900 MIN_BUILD=1000000
+          fi
+          node scripts/riot/collect.mjs
+      - name: Check the site still loads the data
+        run: |
+          node -e "const vm=require('vm'),fs=require('fs');const c={window:{}};for(const f of ['builds','tiers'])vm.runInNewContext(fs.readFileSync('data/'+f+'.js','utf8'),c);const B=c.window.MF_BUILDS,T=c.window.MF_TIERS;if(Object.keys(B).length<160)throw 'builds missing';if(!T.lanes.top.all.length)throw 'empty tiers';console.log('ok',Object.keys(B).length,'champs; top/all rows',T.lanes.top.all.length)"
+      - name: Open a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "main-finder-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BR="stats/$(date -u +%Y-%m-%d)-${{ github.run_id }}"
+          git checkout -b "$BR"
+          git add data/builds.js data/tiers.js scripts/riot/last-run.json
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "Riot API stats update $(date -u +%Y-%m-%d)"
+          git push origin "$BR"
+          gh pr create --base main --head "$BR" --title "Riot istatistik güncellemesi $(date -u +%Y-%m-%d)" --body "$(printf 'Otomatik haftalık güncelleme (Riot API).\n\n```\n%s\n```\n\nVercel önizlemesine bakıp birleştirebilirsin.' "$(cat scripts/riot/last-run.json)")"

@@ -1,0 +1,246 @@
+#!/usr/bin/env node
+/* Main Finder: weekly stats from the Riot API.
+   Samples ranked solo/duo matches of the current patch, then writes
+     data/tiers.js  (win / pick / ban per lane x elo, our own tier score)
+     data/builds.js (runes, spells, items, skill order from Emerald+ games; why/tips texts are kept)
+   Needs env RIOT_API_KEY. No server: runs in a GitHub Action, output is static files.
+   Env knobs: REGIONS (euw1,kr,na1,tr1), PLAYERS (seed players per elo per region), MATCHES (per player),
+   RATE_10S / RATE_10M (requests per window per routing host), MAX_REQ (hard stop, for dev keys),
+   MIN_BUILD (games a champ needs before its build is replaced), RIOT_HOST (test override, "{host}" is replaced),
+   DD_BASE (Data Dragon base, test override), OUT_DIR (repo root). */
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+
+const env = (k, d) => (process.env[k] === undefined || process.env[k] === '' ? d : process.env[k]);
+const KEY = env('RIOT_API_KEY', '');
+if (!KEY) { console.error('RIOT_API_KEY is missing'); process.exit(1); }
+const REGIONS = env('REGIONS', 'euw1,kr,na1,tr1').split(',').map(s => s.trim()).filter(Boolean);
+const PLAYERS = +env('PLAYERS', 40), MATCHES = +env('MATCHES', 15);
+const RATE_10S = +env('RATE_10S', 450), RATE_10M = +env('RATE_10M', 27000);
+const MAX_REQ = +env('MAX_REQ', 1e9), MIN_BUILD = +env('MIN_BUILD', 60);
+const RIOT_HOST = env('RIOT_HOST', 'https://{host}.api.riotgames.com');
+const DD = env('DD_BASE', 'https://ddragon.leagueoflegends.com');
+const ROOT = env('OUT_DIR', path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..'));
+const ROUTE = { euw1: 'europe', eun1: 'europe', tr1: 'europe', ru: 'europe', na1: 'americas', br1: 'americas', la1: 'americas', la2: 'americas', kr: 'asia', jp1: 'asia', oc1: 'sea', sg2: 'sea', tw2: 'sea', vn2: 'sea' };
+const ELOS = ['iron', 'bronze', 'silver', 'gold', 'platinum', 'emerald', 'diamond', 'master_plus'];
+const BUILD_ELOS = new Set(['emerald', 'diamond', 'master_plus']);
+const POS = { TOP: 'top', JUNGLE: 'jungle', MIDDLE: 'mid', BOTTOM: 'adc', UTILITY: 'support' };
+const LANE_LETTER = { top: 'T', jungle: 'J', mid: 'M', adc: 'A', support: 'S' };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------- rate limited fetch, one queue per host ---------- */
+let REQ = 0;
+const buckets = {};
+async function riot(host, p) {
+  if (REQ >= MAX_REQ) throw new Error('MAX_REQ');
+  const b = buckets[host] || (buckets[host] = { s: [], m: [] });
+  for (;;) {
+    const now = Date.now();
+    b.s = b.s.filter(t => now - t < 10_000); b.m = b.m.filter(t => now - t < 600_000);
+    if (b.s.length < RATE_10S && b.m.length < RATE_10M) break;
+    const wait = b.s.length >= RATE_10S ? 10_000 - (now - b.s[0]) : 600_000 - (now - b.m[0]);
+    await sleep(Math.max(50, wait + 20));
+  }
+  const t = Date.now(); b.s.push(t); b.m.push(t); REQ++;
+  const url = RIOT_HOST.replace('{host}', host) + p;
+  for (let tries = 0; tries < 5; tries++) {
+    let r;
+    try { r = await fetch(url, { headers: { 'X-Riot-Token': KEY } }); } catch (e) { await sleep(2000 * (tries + 1)); continue; }
+    if (r.status === 429) { await sleep((+(r.headers.get('retry-after') || 5)) * 1000 + 200); continue; }
+    if (r.status >= 500) { await sleep(2000 * (tries + 1)); continue; }
+    if (r.status === 404) return null;
+    if (r.status === 401 || r.status === 403) throw new Error('API key rejected (' + r.status + ')');
+    if (!r.ok) return null;
+    return r.json();
+  }
+  return null;
+}
+async function getJSON(url) { const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); }
+
+/* ---------- static data ---------- */
+const ver = (await getJSON(DD + '/api/versions.json'))[0];
+const PATCH = ver.split('.').slice(0, 2).join('.');
+const itemData = (await getJSON(`${DD}/cdn/${ver}/data/en_US/item.json`)).data;
+const champData = (await getJSON(`${DD}/cdn/${ver}/data/en_US/champion.json`)).data;
+const SPELLS = (await getJSON(`${DD}/cdn/${ver}/data/en_US/summoner.json`)).data;
+const champByKey = {}; for (const c of Object.values(champData)) champByKey[c.key] = c.id;
+const itemName = id => (itemData[id] && itemData[id].name) || '';
+const isBoots = id => { const it = itemData[id]; return !!it && (it.tags || []).includes('Boots') && (it.from || []).length > 0; };
+const isFinished = id => {
+  const it = itemData[id]; if (!it) return false;
+  if ((it.into || []).length) return false;
+  if ((it.tags || []).some(t => t === 'Consumable' || t === 'Trinket')) return false;
+  if (it.maps && it.maps['11'] === false) return false;
+  return (it.gold && it.gold.total >= 2000) && !isBoots(id);
+};
+const isStarter = id => { const it = itemData[id]; return !!it && it.gold && it.gold.total <= 500 && !(it.tags || []).includes('Trinket'); };
+
+/* ---------- 1. seed players per region x elo ---------- */
+const TIER_Q = { iron: 'IRON', bronze: 'BRONZE', silver: 'SILVER', gold: 'GOLD', platinum: 'PLATINUM', emerald: 'EMERALD', diamond: 'DIAMOND' };
+async function seeds(pf, elo) {
+  let list = [];
+  if (elo === 'master_plus') {
+    for (const lg of ['challengerleagues', 'grandmasterleagues', 'masterleagues']) {
+      const d = await riot(pf, `/lol/league/v4/${lg}/by-queue/RANKED_SOLO_5x5`);
+      if (d && d.entries) list.push(...d.entries);
+      if (list.length >= PLAYERS * 3) break;
+    }
+  } else {
+    for (const div of ['I', 'II', 'III', 'IV']) {
+      const d = await riot(pf, `/lol/league/v4/entries/RANKED_SOLO_5x5/${TIER_Q[elo]}/${div}?page=1`);
+      if (Array.isArray(d)) list.push(...d);
+    }
+  }
+  list = list.filter(e => e.puuid);
+  for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+  return list.slice(0, PLAYERS).map(e => e.puuid);
+}
+
+/* ---------- 2. collect matches ---------- */
+const since = Math.floor(Date.now() / 1000) - 14 * 86400;
+const seen = new Set();
+const T = {}; // tiers: T[elo][lane][champ] = {g,w}; T[elo]._m matches; T[elo]._b[champ] bans
+const B = {}; // builds: B[champ][lane] = aggregates
+const bucket = elo => T[elo] || (T[elo] = { _m: 0, _b: {}, top: {}, jungle: {}, mid: {}, adc: {}, support: {} });
+const inc = (o, k, n = 1) => { o[k] = (o[k] || 0) + n; };
+let matchesUsed = 0, stopped = false;
+
+function addMatch(m, elo, tl) {
+  const info = m.info;
+  if (!info || info.queueId !== 420 || !String(info.gameVersion).startsWith(PATCH + '.')) return false;
+  if (info.gameDuration < 600) return false;
+  const tb = bucket(elo), ta = bucket('all');
+  for (const t of [tb, ta]) t._m++;
+  for (const team of info.teams || []) for (const bn of team.bans || []) {
+    const id = champByKey[bn.championId]; if (id) { inc(tb._b, id); inc(ta._b, id); }
+  }
+  const frames = tl && tl.info && tl.info.frames;
+  for (const p of info.participants) {
+    const lane = POS[p.teamPosition]; const id = champData[p.championName] ? p.championName : (Object.keys(champData).find(k => k.toLowerCase() === String(p.championName).toLowerCase()));
+    if (!lane || !id) continue;
+    for (const t of [tb, ta]) { const c = t[lane][id] || (t[lane][id] = { g: 0, w: 0 }); c.g++; if (p.win) c.w++; }
+    if (!BUILD_ELOS.has(elo)) continue;
+    const cb = (B[id] || (B[id] = {}))[lane] || (B[id][lane] = { g: 0, w: 0, spells: {}, pages: {}, start: {}, boots: {}, core: {}, slot: [{}, {}, {}, {}, {}, {}], order: {} });
+    cb.g++; if (p.win) cb.w++;
+    const sp = [p.summoner1Id, p.summoner2Id].sort((a, b) => (a === 4 ? -1 : b === 4 ? 1 : a - b)).join(',');
+    inc(cb.spells, sp);
+    const st = p.perks && p.perks.styles;
+    if (st && st.length === 2) {
+      const pr = st[0].selections.map(s => s.perk), sr = st[1].selections.map(s => s.perk), sh = p.perks.statPerks || {};
+      inc(cb.pages, JSON.stringify({ p: st[0].style, ks: pr[0], pr: pr.slice(1, 4), s: st[1].style, sr: sr.slice(0, 2), sh: [sh.offense, sh.flex, sh.defense] }));
+    }
+    if (frames) {
+      const pid = p.participantId, buys = [], lv = [];
+      for (const f of frames) for (const e of f.events || []) {
+        if (e.participantId !== pid) continue;
+        if (e.type === 'ITEM_PURCHASED') buys.push([e.timestamp, e.itemId]);
+        else if (e.type === 'ITEM_UNDO' && buys.length && buys[buys.length - 1][1] === e.beforeId) buys.pop();
+        else if (e.type === 'SKILL_LEVEL_UP' && (e.levelUpType || 'NORMAL') === 'NORMAL') lv.push('QWER'[e.skillSlot - 1]);
+      }
+      const start = buys.filter(([t, i]) => t < 75_000 && isStarter(i)).map(b => b[1]).sort((a, b) => a - b);
+      if (start.length) inc(cb.start, start.join(','));
+      const boots = buys.find(([, i]) => isBoots(i)); if (boots) inc(cb.boots, boots[1]);
+      const fin = []; for (const [, i] of buys) if (isFinished(i) && !fin.includes(i)) fin.push(i);
+      if (fin.length >= 3) inc(cb.core, fin.slice(0, 3).join(','));
+      fin.slice(0, 6).forEach((i, k) => inc(cb.slot[k], i));
+      if (lv.length >= 15) inc(cb.order, lv.slice(0, 15).join(''));
+    }
+  }
+  matchesUsed++;
+  return true;
+}
+
+console.log(`patch ${PATCH} (ddragon ${ver}), regions ${REGIONS.join(',')}`);
+outer:
+for (const pf of REGIONS) {
+  const rg = ROUTE[pf]; if (!rg) { console.warn('unknown region', pf); continue; }
+  for (const elo of ELOS) {
+    let puuids;
+    try { puuids = await seeds(pf, elo); } catch (e) { if (e.message === 'MAX_REQ') { stopped = true; break outer; } throw e; }
+    let used = 0;
+    for (const pu of puuids) {
+      let ids;
+      try { ids = await riot(rg, `/lol/match/v5/matches/by-puuid/${pu}/ids?queue=420&type=ranked&startTime=${since}&count=${MATCHES}`); }
+      catch (e) { if (e.message === 'MAX_REQ') { stopped = true; break outer; } throw e; }
+      for (const id of ids || []) {
+        if (seen.has(id)) continue; seen.add(id);
+        try {
+          const m = await riot(rg, `/lol/match/v5/matches/${id}`);
+          if (!m || !m.info || !String(m.info.gameVersion).startsWith(PATCH + '.')) continue;
+          const tl = BUILD_ELOS.has(elo) ? await riot(rg, `/lol/match/v5/matches/${id}/timeline`) : null;
+          if (addMatch(m, elo, tl)) used++;
+        } catch (e) { if (e.message === 'MAX_REQ') { stopped = true; break outer; } throw e; }
+      }
+    }
+    console.log(`${pf} ${elo}: ${used} matches (requests so far ${REQ})`);
+  }
+}
+console.log(`total ${matchesUsed} matches, ${REQ} requests${stopped ? ' (stopped at MAX_REQ)' : ''}`);
+if (matchesUsed < 20) { console.error('too few matches, nothing written'); process.exit(2); }
+
+/* ---------- 3. tiers ---------- */
+const round = (x, d = 2) => Math.round(x * 10 ** d) / 10 ** d;
+const tiers = { patch: ver.split('.').slice(0, 2).join('.'), date: new Date().toISOString().slice(0, 10), src: 'riot', n: {}, lanes: {} };
+for (const lane of ['top', 'jungle', 'mid', 'adc', 'support']) {
+  tiers.lanes[lane] = {};
+  for (const elo of ['all', ...ELOS]) {
+    const tb = T[elo]; if (!tb || !tb._m) { tiers.lanes[lane][elo] = []; continue; }
+    tiers.n[elo] = tb._m;
+    let rows = Object.entries(tb[lane]).map(([id, c]) => ({ id, g: c.g, w: 100 * c.w / c.g, p: 100 * c.g / (2 * tb._m), b: 100 * (tb._b[id] || 0) / tb._m }))
+      .filter(r => r.p >= 1 && r.g >= 8);
+    rows.forEach(r => { const aw = 50 + (r.w - 50) * r.p / (r.p + 2); r.s = (aw - 50) * 1.2 + 1.1 * Math.log(r.p) + 0.035 * r.b; });
+    rows.sort((a, b) => b.s - a.s);
+    const n = rows.length;
+    rows.forEach((r, i) => { const q = i / n; r.t = q < .07 ? 'S+' : q < .2 ? 'S' : q < .45 ? 'A' : q < .75 ? 'B' : 'C'; });
+    tiers.lanes[lane][elo] = rows.map(r => [r.id, r.t, round(r.w), round(r.p), round(r.b)]);
+  }
+}
+
+/* ---------- 4. builds (merge into existing file, keep why/tips) ---------- */
+const bPath = path.join(ROOT, 'data/builds.js');
+const bSrc = fs.readFileSync(bPath, 'utf8');
+const ctx = { window: {} }; vm.runInNewContext(bSrc, ctx);
+const OLD = ctx.window.MF_BUILDS;
+const top = (o, n = 1) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n);
+let replaced = 0;
+const NEW = {};
+for (const id of Object.keys(OLD)) {
+  const old = OLD[id], lanes = B[id] || {};
+  const total = Object.values(lanes).reduce((s, l) => s + l.g, 0);
+  if (total < MIN_BUILD) { NEW[id] = old; continue; }
+  const order = Object.entries(lanes).sort((a, b) => b[1].g - a[1].g);
+  const lanesOut = order.filter(([, l]) => l.g >= total * 0.12).map(([k]) => LANE_LETTER[k]).slice(0, 3);
+  const L = order[0][1];
+  const pages = top(L.pages, 3).map(([k, n]) => [JSON.parse(k), n]);
+  const runes = [pages[0][0]];
+  for (const [pg, n] of pages.slice(1)) if (n >= L.g * 0.12 && (pg.ks !== runes[0].ks || pg.s !== runes[0].s)) { runes.push(pg); break; }
+  const it = i => [+i, itemName(i)];
+  const core = top(L.core)[0] ? top(L.core)[0][0].split(',').map(Number) : [];
+  const used = new Set(core);
+  const pick = (k, n) => top(L.slot[k], 6).map(([i]) => +i).filter(i => !used.has(i)).slice(0, n);
+  const mid = [...new Set([...pick(3, 3), ...pick(4, 2)])].slice(0, 3); mid.forEach(i => used.add(i));
+  const late = [...new Set([...pick(5, 3), ...pick(4, 3)])].filter(i => !used.has(i)).slice(0, 3);
+  const items = {
+    start: top(L.start)[0] ? top(L.start)[0][0].split(',').map(Number).filter((v, i, a) => a.indexOf(v) === i).map(it) : old.items.start,
+    boots: top(L.boots, 2).filter(([, n], i) => i === 0 || n >= L.g * 0.12).map(([i]) => it(i)),
+    core: core.length === 3 ? core.map(it) : old.items.core,
+    mid: mid.length ? mid.map(it) : old.items.mid,
+    late: late.length ? late.map(it) : old.items.late
+  };
+  if (!items.boots.length) items.boots = old.items.boots;
+  const nu = { ...old, lanes: lanesOut.length ? lanesOut : old.lanes, patch: tiers.patch, src: 'riot', n: total,
+    spells: (top(L.spells)[0] || [old.spells.join(',')])[0].split(',').map(k => (Object.values(SPELLS).find(s => s.key === k) || {}).id || k),
+    runes, items, order: (top(L.order)[0] || [old.order])[0] };
+  if (nu.spells.some(s => /^\d+$/.test(s))) nu.spells = old.spells;
+  NEW[id] = nu; replaced++;
+}
+console.log(`builds replaced for ${replaced}/${Object.keys(OLD).length} champions (MIN_BUILD ${MIN_BUILD})`);
+
+/* ---------- 5. write ---------- */
+const head = bSrc.slice(0, bSrc.indexOf('window.MF_BUILDS')).replace('Meta picks from op.gg ranked stats (Emerald+), patch noted per champion.', 'Meta picks from our own Riot API sample of ranked games (Emerald+); src "riot" + n = games. Older entries may still be op.gg based.');
+const body = 'window.MF_BUILDS = {\n' + Object.entries(NEW).map(([k, v]) => JSON.stringify(k) + ':' + JSON.stringify(v)).join(',\n') + '\n};\n';
+fs.writeFileSync(bPath, head + body);
+fs.writeFileSync(path.join(ROOT, 'data/tiers.js'), `// Tier listesi: Riot API ile topladığımız ${matchesUsed} dereceli maçtan kendi puanlamamız (yama ${tiers.patch}, ${tiers.date})\nwindow.MF_TIERS=${JSON.stringify(tiers)};\n`);
+fs.writeFileSync(path.join(ROOT, 'scripts/riot/last-run.json'), JSON.stringify({ date: tiers.date, patch: tiers.patch, matches: matchesUsed, requests: REQ, buildsReplaced: replaced, perElo: tiers.n, stoppedEarly: stopped }, null, 1) + '\n');
+console.log('done');
