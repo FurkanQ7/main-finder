@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /build/
+Disallow: /builds
+
+Sitemap: https://main-finder.vercel.app/sitemap.xml

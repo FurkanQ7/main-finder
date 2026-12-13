@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/:p*/data/:f", "destination": "/data/:f" },
+    { "source": "/:path*", "destination": "/index.html" }
+  ]
+}
