@@ -13,12 +13,17 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const env = (k, d) => (process.env[k] === undefined || process.env[k] === '' ? d : process.env[k]);
-const KEY = env('RIOT_API_KEY', '');
-if (!KEY) { console.error('RIOT_API_KEY is missing'); process.exit(1); }
+const KEY = env('RIOT_API_KEY', '').trim().replace(/^["']+|["']+$/g, '').replace(/^X-Riot-Token:\s*/i, '').trim();
+if (!KEY) { console.error('RIOT_API_KEY is missing (repo Settings > Secrets and variables > Actions)'); process.exit(1); }
+// safe hint about the key, never the key itself
+const KEY_HINT = `key length ${KEY.length}, starts with RGAPI-: ${KEY.startsWith('RGAPI-')}, looks like RGAPI-<uuid>: ${/^RGAPI-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(KEY)}`;
+console.log(KEY_HINT);
 const REGIONS = env('REGIONS', 'euw1,kr,na1,tr1').split(',').map(s => s.trim()).filter(Boolean);
 const PLAYERS = +env('PLAYERS', 40), MATCHES = +env('MATCHES', 15);
-const RATE_10S = +env('RATE_10S', 450), RATE_10M = +env('RATE_10M', 27000);
+const RATE_10S = +env('RATE_10S', 450), RATE_2M = +env('RATE_2M', 1e9), RATE_10M = +env('RATE_10M', 27000);
 const MAX_REQ = +env('MAX_REQ', 1e9), MIN_BUILD = +env('MIN_BUILD', 60);
+const MIN_CURRENT = +env('MIN_CURRENT', 3000); // fewer current-patch games than this: previous patch is added
+const DRY_RUN = env('DRY_RUN', '') === '1'; // test mode: print a summary, write nothing
 const RIOT_HOST = env('RIOT_HOST', 'https://{host}.api.riotgames.com');
 const DD = env('DD_BASE', 'https://ddragon.leagueoflegends.com');
 const ROOT = env('OUT_DIR', path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..'));
@@ -34,15 +39,15 @@ let REQ = 0;
 const buckets = {};
 async function riot(host, p) {
   if (REQ >= MAX_REQ) throw new Error('MAX_REQ');
-  const b = buckets[host] || (buckets[host] = { s: [], m: [] });
+  const b = buckets[host] || (buckets[host] = { s: [], d: [], m: [] });
   for (;;) {
     const now = Date.now();
-    b.s = b.s.filter(t => now - t < 10_000); b.m = b.m.filter(t => now - t < 600_000);
-    if (b.s.length < RATE_10S && b.m.length < RATE_10M) break;
-    const wait = b.s.length >= RATE_10S ? 10_000 - (now - b.s[0]) : 600_000 - (now - b.m[0]);
+    b.s = b.s.filter(t => now - t < 10_000); b.d = b.d.filter(t => now - t < 120_000); b.m = b.m.filter(t => now - t < 600_000);
+    if (b.s.length < RATE_10S && b.d.length < RATE_2M && b.m.length < RATE_10M) break;
+    const wait = b.s.length >= RATE_10S ? 10_000 - (now - b.s[0]) : b.d.length >= RATE_2M ? 120_000 - (now - b.d[0]) : 600_000 - (now - b.m[0]);
     await sleep(Math.max(50, wait + 20));
   }
-  const t = Date.now(); b.s.push(t); b.m.push(t); REQ++;
+  const t = Date.now(); b.s.push(t); b.d.push(t); b.m.push(t); REQ++;
   const url = RIOT_HOST.replace('{host}', host) + p;
   for (let tries = 0; tries < 5; tries++) {
     let r;
@@ -50,7 +55,10 @@ async function riot(host, p) {
     if (r.status === 429) { await sleep((+(r.headers.get('retry-after') || 5)) * 1000 + 200); continue; }
     if (r.status >= 500) { await sleep(2000 * (tries + 1)); continue; }
     if (r.status === 404) return null;
-    if (r.status === 401 || r.status === 403) throw new Error('API key rejected (' + r.status + ')');
+    if (r.status === 401 || r.status === 403) {
+      let msg = ''; try { msg = JSON.stringify(await r.json()); } catch (_) {}
+      throw new Error(`API key rejected (${r.status}) on ${host}${p.split('?')[0]} ${msg} | ${KEY_HINT}. 401 = Riot does not know this key (wrong value pasted?), 403 = key expired or not allowed (dev keys expire every 24h: regenerate and update the secret).`);
+    }
     if (!r.ok) return null;
     return r.json();
   }
@@ -59,8 +67,10 @@ async function riot(host, p) {
 async function getJSON(url) { const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); }
 
 /* ---------- static data ---------- */
-const ver = (await getJSON(DD + '/api/versions.json'))[0];
-const PATCH = ver.split('.').slice(0, 2).join('.');
+const VERS = await getJSON(DD + '/api/versions.json');
+const ver = VERS[0];
+const mm = v => v.split('.').slice(0, 2).join('.');
+const PATCH = mm(ver), PREV = (VERS.map(mm).find(x => x !== PATCH)) || '';
 const itemData = (await getJSON(`${DD}/cdn/${ver}/data/en_US/item.json`)).data;
 const champData = (await getJSON(`${DD}/cdn/${ver}/data/en_US/champion.json`)).data;
 const SPELLS = (await getJSON(`${DD}/cdn/${ver}/data/en_US/summoner.json`)).data;
@@ -92,7 +102,9 @@ async function seeds(pf, elo) {
       if (Array.isArray(d)) list.push(...d);
     }
   }
-  list = list.filter(e => e.puuid);
+  list = list.filter(e => e.puuid && !e.inactive);
+  const busy = list.filter(e => (e.wins || 0) + (e.losses || 0) >= 30); // players who actually play this season
+  if (busy.length >= PLAYERS) list = busy;
   for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
   return list.slice(0, PLAYERS).map(e => e.puuid);
 }
@@ -100,16 +112,19 @@ async function seeds(pf, elo) {
 /* ---------- 2. collect matches ---------- */
 const since = Math.floor(Date.now() / 1000) - 14 * 86400;
 const seen = new Set();
-const T = {}; // tiers: T[elo][lane][champ] = {g,w}; T[elo]._m matches; T[elo]._b[champ] bans
-const B = {}; // builds: B[champ][lane] = aggregates
+// two accumulators: current patch and previous patch. T[elo][lane][champ] = {g,w}; T[elo]._m matches; T[elo]._b bans. B[champ][lane] = build aggregates
+const ST = { cur: { T: {}, B: {}, n: 0 }, prev: { T: {}, B: {}, n: 0 } };
+let T, B;
 const bucket = elo => T[elo] || (T[elo] = { _m: 0, _b: {}, top: {}, jungle: {}, mid: {}, adc: {}, support: {} });
+const deepAdd = (a, b) => { for (const k of Object.keys(b)) { const v = b[k]; if (typeof v === 'number') a[k] = (a[k] || 0) + v; else if (Array.isArray(v)) { a[k] = a[k] || v.map(() => ({})); v.forEach((x, i) => deepAdd(a[k][i] || (a[k][i] = {}), x)); } else if (v && typeof v === 'object') deepAdd(a[k] || (a[k] = {}), v); } return a; };
+const patchOf = m => { const v = mm(String(m.info && m.info.gameVersion || '0.0')); return v === PATCH ? 'cur' : v === PREV ? 'prev' : ''; };
 const inc = (o, k, n = 1) => { o[k] = (o[k] || 0) + n; };
 let matchesUsed = 0, stopped = false;
 
-function addMatch(m, elo, tl) {
+function addMatch(m, elo, tl, which) {
   const info = m.info;
-  if (!info || info.queueId !== 420 || !String(info.gameVersion).startsWith(PATCH + '.')) return false;
-  if (info.gameDuration < 600) return false;
+  if (!info || info.queueId !== 420 || !which) return false;
+  ({ T, B } = ST[which]); ST[which].n++;
   const tb = bucket(elo), ta = bucket('all');
   for (const t of [tb, ta]) t._m++;
   for (const team of info.teams || []) for (const bn of team.bans || []) {
@@ -152,6 +167,7 @@ function addMatch(m, elo, tl) {
 }
 
 console.log(`patch ${PATCH} (ddragon ${ver}), regions ${REGIONS.join(',')}`);
+await riot(REGIONS[0], '/lol/status/v4/platform-data'); // fails fast with a clear message if the key is bad
 outer:
 for (const pf of REGIONS) {
   const rg = ROUTE[pf]; if (!rg) { console.warn('unknown region', pf); continue; }
@@ -167,21 +183,27 @@ for (const pf of REGIONS) {
         if (seen.has(id)) continue; seen.add(id);
         try {
           const m = await riot(rg, `/lol/match/v5/matches/${id}`);
-          if (!m || !m.info || !String(m.info.gameVersion).startsWith(PATCH + '.')) continue;
+          const which = m && m.info ? patchOf(m) : '';
+          if (!which || m.info.queueId !== 420 || m.info.gameDuration < 600) continue;
           const tl = BUILD_ELOS.has(elo) ? await riot(rg, `/lol/match/v5/matches/${id}/timeline`) : null;
-          if (addMatch(m, elo, tl)) used++;
+          if (addMatch(m, elo, tl, which)) used++;
         } catch (e) { if (e.message === 'MAX_REQ') { stopped = true; break outer; } throw e; }
       }
     }
     console.log(`${pf} ${elo}: ${used} matches (requests so far ${REQ})`);
   }
 }
-console.log(`total ${matchesUsed} matches, ${REQ} requests${stopped ? ' (stopped at MAX_REQ)' : ''}`);
-if (matchesUsed < 20) { console.error('too few matches, nothing written'); process.exit(2); }
+console.log(`total ${matchesUsed} matches (patch ${PATCH}: ${ST.cur.n}, patch ${PREV}: ${ST.prev.n}), ${REQ} requests${stopped ? ' (stopped at MAX_REQ)' : ''}`);
+const usePrev = ST.cur.n < MIN_CURRENT;
+T = usePrev ? deepAdd(deepAdd({}, ST.cur.T), ST.prev.T) : ST.cur.T;
+B = usePrev ? deepAdd(deepAdd({}, ST.cur.B), ST.prev.B) : ST.cur.B;
+const PATCH_LABEL = usePrev && ST.prev.n ? `${PREV}–${PATCH}` : PATCH;
+if (usePrev) console.log(`fewer than ${MIN_CURRENT} games on ${PATCH}: using ${PATCH_LABEL}`);
+if (!DRY_RUN && matchesUsed < 200) { console.error('too few matches, nothing written'); process.exit(2); }
 
 /* ---------- 3. tiers ---------- */
 const round = (x, d = 2) => Math.round(x * 10 ** d) / 10 ** d;
-const tiers = { patch: ver.split('.').slice(0, 2).join('.'), date: new Date().toISOString().slice(0, 10), src: 'riot', n: {}, lanes: {} };
+const tiers = { patch: PATCH_LABEL, date: new Date().toISOString().slice(0, 10), src: 'riot', n: {}, lanes: {} };
 for (const lane of ['top', 'jungle', 'mid', 'adc', 'support']) {
   tiers.lanes[lane] = {};
   for (const elo of ['all', ...ELOS]) {
@@ -238,6 +260,14 @@ for (const id of Object.keys(OLD)) {
 console.log(`builds replaced for ${replaced}/${Object.keys(OLD).length} champions (MIN_BUILD ${MIN_BUILD})`);
 
 /* ---------- 5. write ---------- */
+if (DRY_RUN) {
+  console.log('\nTEST MODE: nothing is written to the site. Sample of what the real run would produce:');
+  for (const lane of ['top', 'jungle', 'mid', 'adc', 'support']) console.log(` ${lane} (all elos): ` + (tiers.lanes[lane].all || []).slice(0, 5).map(r => `${r[0]} ${r[1]} ${r[2]}%`).join(', '));
+  const ex = Object.entries(B).sort((a, b) => Object.values(b[1]).reduce((s, l) => s + l.g, 0) - Object.values(a[1]).reduce((s, l) => s + l.g, 0))[0];
+  if (ex) { const L = Object.values(ex[1]).sort((a, b) => b.g - a.g)[0]; console.log(` most played Emerald+ champion: ${ex[0]} (${L.g} games), core items: ${(top(L.core)[0] || ['?'])[0].split(',').map(i => itemName(+i) || i).join(' > ')}, skills: ${(top(L.order)[0] || ['?'])[0]}`); }
+  console.log('\nAPI key works. With the production key the weekly run collects thousands of games.');
+  process.exit(0);
+}
 const head = bSrc.slice(0, bSrc.indexOf('window.MF_BUILDS')).replace('Meta picks from op.gg ranked stats (Emerald+), patch noted per champion.', 'Meta picks from our own Riot API sample of ranked games (Emerald+); src "riot" + n = games. Older entries may still be op.gg based.');
 const body = 'window.MF_BUILDS = {\n' + Object.entries(NEW).map(([k, v]) => JSON.stringify(k) + ':' + JSON.stringify(v)).join(',\n') + '\n};\n';
 fs.writeFileSync(bPath, head + body);
