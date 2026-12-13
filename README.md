@@ -30,4 +30,6 @@ League of Legends'a yeni başlayanların kendilerine uygun "main" şampiyonu bul
 ## Yasal not
 Main Finder isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
 
+Main Finder was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.
+
 Uygulama ücretsizdir ve Riot Games'in [Legal Jibber Jabber](https://www.riotgames.com/en/legal) fan içeriği kurallarına uygun şekilde yayınlanır.
