@@ -113,8 +113,11 @@ async function seeds(pf, elo) {
 const since = Math.floor(Date.now() / 1000) - 14 * 86400;
 const seen = new Set();
 // two accumulators: current patch and previous patch. T[elo][lane][champ] = {g,w}; T[elo]._m matches; T[elo]._b bans. B[champ][lane] = build aggregates
-const ST = { cur: { T: {}, B: {}, MU: {}, n: 0 }, prev: { T: {}, B: {}, MU: {}, n: 0 } };
-let T, B, MU;
+const ST = { cur: { T: {}, B: {}, MU: {}, DUR: {}, n: 0 }, prev: { T: {}, B: {}, MU: {}, DUR: {}, n: 0 } };
+let T, B, MU, DUR;
+// power curve: win rate by game length, 3 buckets (< 25 min, 25-32 min, > 32 min)
+const MIN_CURVE = +env('MIN_CURVE', 40);
+const durBucket = s => s < 1500 ? 0 : s <= 1920 ? 1 : 2;
 const MIN_MU = +env('MIN_MU', 25); // games a lane matchup needs before its win rate is published
 const bucket = elo => T[elo] || (T[elo] = { _m: 0, _b: {}, top: {}, jungle: {}, mid: {}, adc: {}, support: {} });
 const deepAdd = (a, b) => { for (const k of Object.keys(b)) { const v = b[k]; if (typeof v === 'number') a[k] = (a[k] || 0) + v; else if (Array.isArray(v)) { a[k] = a[k] || v.map(() => ({})); v.forEach((x, i) => deepAdd(a[k][i] || (a[k][i] = {}), x)); } else if (v && typeof v === 'object') deepAdd(a[k] || (a[k] = {}), v); } return a; };
@@ -125,7 +128,8 @@ let matchesUsed = 0, stopped = false;
 function addMatch(m, elo, tl, which) {
   const info = m.info;
   if (!info || info.queueId !== 420 || !which) return false;
-  ({ T, B, MU } = ST[which]); ST[which].n++;
+  ({ T, B, MU, DUR } = ST[which]); ST[which].n++;
+  const db = durBucket(info.gameDuration || 0);
   const laneOf = {};
   const tb = bucket(elo), ta = bucket('all');
   for (const t of [tb, ta]) t._m++;
@@ -137,6 +141,7 @@ function addMatch(m, elo, tl, which) {
     const lane = POS[p.teamPosition]; const id = champData[p.championName] ? p.championName : (Object.keys(champData).find(k => k.toLowerCase() === String(p.championName).toLowerCase()));
     if (!lane || !id) continue;
     (laneOf[lane] || (laneOf[lane] = [])).push([id, p.win, p.teamId]);
+    { const d = (DUR[id] || (DUR[id] = [{ g: 0, w: 0 }, { g: 0, w: 0 }, { g: 0, w: 0 }]))[db]; d.g++; if (p.win) d.w++; }
     for (const t of [tb, ta]) { const c = t[lane][id] || (t[lane][id] = { g: 0, w: 0 }); c.g++; if (p.win) c.w++; }
     if (!BUILD_ELOS.has(elo)) continue;
     const cb = (B[id] || (B[id] = {}))[lane] || (B[id][lane] = { g: 0, w: 0, spells: {}, pages: {}, start: {}, boots: {}, core: {}, slot: [{}, {}, {}, {}, {}, {}], order: {} });
@@ -206,6 +211,7 @@ const usePrev = ST.cur.n < MIN_CURRENT;
 T = usePrev ? deepAdd(deepAdd({}, ST.cur.T), ST.prev.T) : ST.cur.T;
 B = usePrev ? deepAdd(deepAdd({}, ST.cur.B), ST.prev.B) : ST.cur.B;
 MU = usePrev ? deepAdd(deepAdd({}, ST.cur.MU), ST.prev.MU) : ST.cur.MU;
+DUR = usePrev ? deepAdd(deepAdd({}, ST.cur.DUR), ST.prev.DUR) : ST.cur.DUR;
 const PATCH_LABEL = usePrev && ST.prev.n ? `${PREV}–${PATCH}` : PATCH;
 if (usePrev) console.log(`fewer than ${MIN_CURRENT} games on ${PATCH}: using ${PATCH_LABEL}`);
 if (!DRY_RUN && matchesUsed < 200) { console.error('too few matches, nothing written'); process.exit(2); }
@@ -272,6 +278,11 @@ console.log(`builds replaced for ${replaced}/${Object.keys(OLD).length} champion
 const mus = { patch: PATCH_LABEL, date: tiers.date, src: 'riot', min: MIN_MU, n: matchesUsed, m: {} }; let muCount = 0;
 for (const [x, o] of Object.entries(MU)) for (const [y, c] of Object.entries(o)) if (c.g >= MIN_MU) { (mus.m[x] || (mus.m[x] = {}))[y] = [c.g, c.w]; muCount++; }
 console.log(`lane matchups with >= ${MIN_MU} games: ${muCount}`);
+// win rate by game length: the site turns this into the early/mid/late power curve
+const tot = [0, 1, 2].map(i => Object.values(DUR).reduce((a, d) => ({ g: a.g + d[i].g, w: a.w + d[i].w }), { g: 0, w: 0 }));
+const curves = { patch: PATCH_LABEL, date: tiers.date, src: 'riot', min: MIN_CURVE, n: matchesUsed, base: tot.map(x => x.g ? +(100 * x.w / x.g).toFixed(2) : 50), c: {} };
+for (const [id, d] of Object.entries(DUR)) if (d.every(x => x.g >= MIN_CURVE)) curves.c[id] = d.map(x => [x.g, x.w]);
+console.log(`power curves with >= ${MIN_CURVE} games per game-length bucket: ${Object.keys(curves.c).length}`);
 
 /* ---------- 5. write ---------- */
 if (DRY_RUN) {
@@ -280,6 +291,7 @@ if (DRY_RUN) {
   const ex = Object.entries(B).sort((a, b) => Object.values(b[1]).reduce((s, l) => s + l.g, 0) - Object.values(a[1]).reduce((s, l) => s + l.g, 0))[0];
   if (ex) { const L = Object.values(ex[1]).sort((a, b) => b.g - a.g)[0]; console.log(` most played Emerald+ champion: ${ex[0]} (${L.g} games), core items: ${(top(L.core)[0] || ['?'])[0].split(',').map(i => itemName(+i) || i).join(' > ')}, skills: ${(top(L.order)[0] || ['?'])[0]}`); }
   const ex2 = Object.entries(MU).flatMap(([x, o]) => Object.entries(o).map(([y, c]) => [x, y, c])).sort((a, b) => b[2].g - a[2].g)[0];
+  { const c = Object.entries(DUR).sort((a, b) => b[1].reduce((s, x) => s + x.g, 0) - a[1].reduce((s, x) => s + x.g, 0))[0]; if (c) console.log(` win rate by game length for ${c[0]}: ` + ['<25 min', '25-32 min', '>32 min'].map((l, i) => `${l} ${c[1][i].g ? Math.round(100 * c[1][i].w / c[1][i].g) : '-'}% (${c[1][i].g})`).join(', ')); }
   if (ex2) console.log(` most common lane matchup: ${ex2[0]} vs ${ex2[1]}: ${ex2[2].g} games, ${ex2[0]} won ${Math.round(100 * ex2[2].w / ex2[2].g)}%`);
   console.log('\nAPI key works. With the production key the weekly run collects thousands of games.');
   process.exit(0);
@@ -289,5 +301,6 @@ const body = 'window.MF_BUILDS = {\n' + Object.entries(NEW).map(([k, v]) => JSON
 fs.writeFileSync(bPath, head + body);
 fs.writeFileSync(path.join(ROOT, 'data/tiers.js'), `// Tier listesi: Riot API ile topladığımız ${matchesUsed} dereceli maçtan kendi puanlamamız (yama ${tiers.patch}, ${tiers.date})\nwindow.MF_TIERS=${JSON.stringify(tiers)};\n`);
 fs.writeFileSync(path.join(ROOT, 'data/matchups.js'), `// Koridor eşleşmeleri: Riot API maçlarından (yama ${mus.patch}, ${mus.date}). m[A][B] = [maç, A'nın galibiyeti], A < B alfabetik\nwindow.MF_MATCHUPS=${JSON.stringify(mus)};\n`);
-fs.writeFileSync(path.join(ROOT, 'scripts/riot/last-run.json'), JSON.stringify({ date: tiers.date, patch: tiers.patch, matches: matchesUsed, requests: REQ, buildsReplaced: replaced, laneMatchups: muCount, perElo: tiers.n, stoppedEarly: stopped }, null, 1) + '\n');
+fs.writeFileSync(path.join(ROOT, 'data/curves.js'), `// Güç eğrisi: oyun süresine göre kazanma oranı (Riot API, yama ${curves.patch}, ${curves.date}). c[id] = [[maç, galibiyet] <25 dk, 25-32 dk, >32 dk]; base = tüm şampiyonların ortalaması\nwindow.MF_CURVES=${JSON.stringify(curves)};\n`);
+fs.writeFileSync(path.join(ROOT, 'scripts/riot/last-run.json'), JSON.stringify({ date: tiers.date, patch: tiers.patch, matches: matchesUsed, requests: REQ, buildsReplaced: replaced, laneMatchups: muCount, powerCurves: Object.keys(curves.c).length, perElo: tiers.n, stoppedEarly: stopped }, null, 1) + '\n');
 console.log('done');
