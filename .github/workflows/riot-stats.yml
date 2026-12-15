@@ -1,4 +1,4 @@
-name: Riot stats (builds + tier list)
+name: Riot stats (builds + tier list + ARAM)
 
 on:
   schedule:
@@ -33,12 +33,12 @@ jobs:
         run: |
           if [ "$MODE" = "test" ]; then
             # development / personal key: 100 requests per 2 minutes
-            export REGIONS=euw1 PLAYERS=6 MATCHES=6 RATE_10S=15 RATE_2M=95 MAX_REQ=600 DRY_RUN=1
+            export REGIONS=euw1 PLAYERS=6 MATCHES=6 ARAM_MATCHES=2 RATE_10S=15 RATE_2M=95 MAX_REQ=600 DRY_RUN=1
           fi
           node scripts/riot/collect.mjs
       - name: Check the site still loads the data
         run: |
-          node -e "const vm=require('vm'),fs=require('fs');const c={window:{}};for(const f of ['builds','tiers'])vm.runInNewContext(fs.readFileSync('data/'+f+'.js','utf8'),c);const B=c.window.MF_BUILDS,T=c.window.MF_TIERS;if(Object.keys(B).length<160)throw 'builds missing';if(!T.lanes.top.all.length)throw 'empty tiers';console.log('ok',Object.keys(B).length,'champs; top/all rows',T.lanes.top.all.length)"
+          node -e "const vm=require('vm'),fs=require('fs');const c={window:{}};for(const f of ['builds','tiers','aram'])vm.runInNewContext(fs.readFileSync('data/'+f+'.js','utf8'),c);const B=c.window.MF_BUILDS,T=c.window.MF_TIERS;if(Object.keys(B).length<160)throw 'builds missing';if(!T.lanes.top.all.length)throw 'empty tiers';console.log('ok',Object.keys(B).length,'champs; top/all rows',T.lanes.top.all.length,'; ARAM builds',Object.keys(c.window.MF_ARAM.c).length)"
       - name: Open a pull request
         if: ${{ (github.event.inputs.mode || 'full') != 'test' }}
         env:
@@ -48,7 +48,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           BR="stats/$(date -u +%Y-%m-%d)-${{ github.run_id }}"
           git checkout -b "$BR"
-          git add data/builds.js data/tiers.js data/matchups.js data/curves.js
+          git add data/builds.js data/tiers.js data/matchups.js data/curves.js data/aram.js
           if [ -f scripts/riot/last-run.json ]; then git add scripts/riot/last-run.json; fi
           if git diff --cached --quiet; then echo "no changes"; exit 0; fi
           git commit -m "Riot API stats update $(date -u +%Y-%m-%d)"
