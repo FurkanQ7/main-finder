@@ -7,7 +7,7 @@
    Needs env RIOT_API_KEY. No server: runs in a GitHub Action, output is static files.
    Env knobs: REGIONS (euw1,kr,na1,tr1), PLAYERS (seed players per elo per region), MATCHES (per player),
    RATE_10S / RATE_10M (requests per window per routing host), MAX_REQ (hard stop, for dev keys),
-   MIN_BUILD (games a champ needs before its build is replaced), ARAM_MATCHES (ARAM games per seed player, 0 = skip ARAM),
+   MIN_BUILD (games a champ needs before its build is replaced), MIN_LANE_BUILD (games a second/third lane needs for its own build), ARAM_MATCHES (ARAM games per seed player, 0 = skip ARAM),
    MIN_ARAM (ARAM games a champ needs before its ARAM build is published), RIOT_HOST (test override, "{host}" is replaced),
    DD_BASE (Data Dragon base, test override), OUT_DIR (repo root). */
 import fs from 'node:fs';
@@ -23,7 +23,7 @@ console.log(KEY_HINT);
 const REGIONS = env('REGIONS', 'euw1,kr,na1,tr1').split(',').map(s => s.trim()).filter(Boolean);
 const PLAYERS = +env('PLAYERS', 40), MATCHES = +env('MATCHES', 15);
 const RATE_10S = +env('RATE_10S', 450), RATE_2M = +env('RATE_2M', 1e9), RATE_10M = +env('RATE_10M', 27000);
-const MAX_REQ = +env('MAX_REQ', 1e9), MIN_BUILD = +env('MIN_BUILD', 60);
+const MAX_REQ = +env('MAX_REQ', 1e9), MIN_BUILD = +env('MIN_BUILD', 60), MIN_LANE_BUILD = +env('MIN_LANE_BUILD', 40);
 const ARAM_MATCHES = +env('ARAM_MATCHES', 3), MIN_ARAM = +env('MIN_ARAM', 30);
 const MIN_CURRENT = +env('MIN_CURRENT', 3000); // fewer current-patch games than this: previous patch is added
 const DRY_RUN = env('DRY_RUN', '') === '1'; // test mode: print a summary, write nothing
@@ -308,6 +308,10 @@ for (const id of Object.keys(OLD)) {
   const order = Object.entries(lanes).sort((a, b) => b[1].g - a[1].g);
   const lanesOut = order.filter(([, l]) => l.g >= total * 0.12).map(([k]) => LANE_LETTER[k]).slice(0, 3);
   const nu = { ...old, lanes: lanesOut.length ? lanesOut : old.lanes, patch: tiers.patch, src: 'riot', n: total, ...mkBuild(order[0][1], old) };
+  // other common lanes (e.g. Cho'Gath jungle + top): their own build when the lane has enough games
+  const byLane = {};
+  for (const [k, l] of order.slice(1)) { const L = LANE_LETTER[k]; if (lanesOut.includes(L) && l.g >= MIN_LANE_BUILD) byLane[L] = { n: l.g, ...mkBuild(l, old) }; }
+  if (Object.keys(byLane).length) nu.byLane = byLane; else delete nu.byLane;
   NEW[id] = nu; replaced++;
 }
 console.log(`builds replaced for ${replaced}/${Object.keys(OLD).length} champions (MIN_BUILD ${MIN_BUILD})`);
