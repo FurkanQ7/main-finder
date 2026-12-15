@@ -1716,8 +1716,10 @@ const gms=document.querySelectorAll('.emb .gm'),syncG=()=>document.querySelector
 // Türkçe büyük harf: CSS "uppercase" Türkçede i'yi İ yapar (MAİN, BUİLD). İngilizce kelimeleri lang="en" ile sarıp I kalmasını sağlarız; Türkçe ekler İ ile kalır (MAIN'İNİ, BUILDLERİM).
 const TRLW=/(^|[^A-Za-zÇĞİÖŞÜçğıöşü])(main|finder|build|tier|draft|counter|skin|item|jungle|support|split|push|carry|poke|burst|combo|ping|roam|league of legends|legends|riot|patch|meta|wiki|tilt|gank|lane|farm|ult|kill|kite|dive|flash|smite|ward|ranked|solo|duo|flex|stack|snowball|cooldown|buff|nerf|ping)/gi;
 function trCaps(root){if(LANG!=='tr'||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const L=[];let n;
-  while((n=w.nextNode())){const el=n.parentElement;if(!el||el.closest('script,style,textarea'))continue;TRLW.lastIndex=0;if(!TRLW.test(n.nodeValue))continue;if(getComputedStyle(el).textTransform!=='uppercase')continue;L.push(n)}
-  L.forEach(n=>{TRLW.lastIndex=0;const v=n.nodeValue.replace(TRLW,(a,p,x)=>p+x.toUpperCase());if(v!==n.nodeValue)n.nodeValue=v})}
+  while((n=w.nextNode())){const el=n.parentElement;if(!el||el.closest('script,style,textarea'))continue;TRLW.lastIndex=0;if(!TRLW.test(n.nodeValue))continue;const cs=getComputedStyle(el);if(cs.textTransform==='uppercase')L.push([n,0]);else if(/cinzel/i.test(cs.fontFamily)&&!el.closest('[lang="en"]'))L.push([n,1])}
+  L.forEach(([n,sc])=>{TRLW.lastIndex=0;const s=n.nodeValue;if(!sc){const v=s.replace(TRLW,(a,p,x)=>p+x.toUpperCase());if(v!==s)n.nodeValue=v;return}
+    const f=document.createDocumentFragment();let last=0,m;while((m=TRLW.exec(s))){const st=m.index+m[1].length;f.append(s.slice(last,st));const sp=document.createElement('span');sp.lang='en';sp.className='trlw';sp.textContent=m[2];f.append(sp);last=st+m[2].length}
+    f.append(s.slice(last));n.replaceWith(f)})}
 let TRQ=0;new MutationObserver(()=>{if(LANG!=='tr'||TRQ)return;TRQ=requestAnimationFrame(()=>{TRQ=0;trCaps(document.body)})}).observe(document.body,{childList:true,subtree:true,characterData:true});trCaps(document.body);addEventListener('load',()=>trCaps(document.body));
 const gmo=new MutationObserver(syncG);document.querySelectorAll('.road li').forEach(li=>gmo.observe(li,{attributes:true,attributeFilter:['class']}));syncG();
 
