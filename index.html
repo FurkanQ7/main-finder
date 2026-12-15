@@ -421,7 +421,7 @@ textarea.finput{min-height:90px;resize:vertical;font-size:15px}
 if(/\.vercel\.app$/.test(location.hostname)){window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};var s=document.createElement('script');s.defer=true;s.src='/_vercel/insights/script.js';document.head.appendChild(s)}</script>
 </head>
 <body>
-<nav class="topnav"><div class="navin"><a class="logo" href="#home"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 1 16 12 12 23 8 12Z" fill="none" stroke="#c8aa6e" stroke-width="1.6"/><path d="M1 12 12 9 23 12 12 15Z" fill="none" stroke="#c8aa6e" stroke-opacity=".6"/><circle cx="12" cy="12" r="3" fill="#0ac8b9"/></svg><span data-t="Main Finder">Main Finder</span></a>
+<nav class="topnav"><div class="navin"><a class="logo" href="#home"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 1 16 12 12 23 8 12Z" fill="none" stroke="#c8aa6e" stroke-width="1.6"/><path d="M1 12 12 9 23 12 12 15Z" fill="none" stroke="#c8aa6e" stroke-opacity=".6"/><circle cx="12" cy="12" r="3" fill="#0ac8b9"/></svg><span data-t="Main Finder" lang="en">Main Finder</span></a>
 <div class="links"><a href="#home" data-r="home" data-t="Ana sayfa">Ana sayfa</a><a href="#test" data-r="test" data-t="Main'ini bul">Main'ini bul</a><a href="#champions" data-r="champions" data-t="Şampiyonlar">Şampiyonlar</a><a href="#compare" data-r="compare" data-t="Eşleşme">Eşleşme</a><a href="#tiers" data-r="tiers" data-t="Tier listesi">Tier listesi</a><a href="#patch" data-r="patch" data-t="Yama notları">Yama notları</a><a href="#games" data-r="games" data-t="Oyunlar">Oyunlar</a><a href="#builds" data-r="builds" data-t="Buildlerim">Buildlerim</a></div>
 <select id="lang" aria-label="Language"></select></div></nav>
 <div id="site" class="band hide"></div>
@@ -1714,7 +1714,7 @@ ls.addEventListener('change',async()=>{LANG=ls.value;try{localStorage.setItem('l
 applyStatic();renderQ();live().then(()=>{if(view&&!AR)view();if(ROUTE!=='test')route()});
 const gms=document.querySelectorAll('.emb .gm'),syncG=()=>document.querySelectorAll('.road li').forEach((li,i)=>gms[i]&&gms[i].classList.toggle('on',li.classList.contains('on')));
 // Türkçe büyük harf: CSS "uppercase" Türkçede i'yi İ yapar (MAİN, BUİLD). İngilizce kelimeleri lang="en" ile sarıp I kalmasını sağlarız; Türkçe ekler İ ile kalır (MAIN'İNİ, BUILDLERİM).
-const TRLW=/(^|[^A-Za-zÇĞİÖŞÜçğıöşü])(main|build|tier|draft|counter|skin|item|jungle|support|split|push|carry|poke|burst|combo|ping|roam)/gi;
+const TRLW=/(^|[^A-Za-zÇĞİÖŞÜçğıöşü])(main|finder|build|tier|draft|counter|skin|item|jungle|support|split|push|carry|poke|burst|combo|ping|roam|league of legends|legends|riot|patch|meta|wiki|tilt|gank|lane|farm|ult|kill|kite|dive|flash|smite|ward)/gi;
 function trCaps(root){if(LANG!=='tr'||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const L=[];let n;
   while((n=w.nextNode())){const el=n.parentElement;if(!el||el.closest('script,style,textarea,[lang="en"]'))continue;TRLW.lastIndex=0;if(!TRLW.test(n.nodeValue))continue;if(getComputedStyle(el).textTransform!=='uppercase')continue;L.push(n)}
   L.forEach(n=>{const f=document.createDocumentFragment();let last=0,m;const s=n.nodeValue;TRLW.lastIndex=0;
@@ -1830,7 +1830,7 @@ async function fcBg(){const els=[...SITEV.querySelectorAll('.fc .fbg')];if(!els.
   els.forEach(async el=>{const u=await takeSkin();if(!u||tok!==RTOK)return;el.style.backgroundImage=`url('${u}')`;requestAnimationFrame(()=>el.classList.add('on'))})}
 
 function pgHome(){
-    SITEV.innerHTML=`<section class="hh"><div><p class="kicker">League of Legends</p><h1>${t('Main Finder')}</h1>
+    SITEV.innerHTML=`<section class="hh"><div><p class="kicker">League of Legends</p><h1 lang="en">${t('Main Finder')}</h1>
     <p class="sub">${t('Sana uygun şampiyonu bul, her şampiyonun rünlerini, eşyalarını ve yetenek sırasını öğren.')}</p>
     <div class="acts" style="margin-top:20px;max-width:560px"><a class="btn" href="#test">${t('Main şampiyonunu bul')}</a><a class="btn ghost" href="#champions">${t('Şampiyonlara göz at')}</a></div></div>
     <div class="panel"><label class="ph" for="hs">${ico('mag',22)} ${t('Şampiyon ara')}</label><div class="sbox"><input id="hs" class="finput" autocomplete="off" placeholder="${ea(t('Şampiyon adı yaz…'))}"><div id="hsr" class="sres hide"></div></div>
