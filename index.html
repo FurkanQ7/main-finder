@@ -414,6 +414,7 @@ textarea.finput{min-height:90px;resize:vertical;font-size:15px}
 .tile[style*="--cc"]:hover .cimg{animation:ccPulse 1.8s ease-in-out .35s infinite}
 @keyframes ccPulse{50%{box-shadow:0 0 0 1px #010a13,0 0 20px 4px color-mix(in srgb,var(--cc) 85%,transparent),0 0 36px 10px color-mix(in srgb,var(--cc) 35%,transparent)}}
 @media(prefers-reduced-motion:reduce){.tile[style*="--cc"]:hover .cimg{animation:none;transform:none}}
+.trlw{display:inline!important;margin:0!important;padding:0!important;border:0!important;background:none!important;font:inherit!important;letter-spacing:inherit!important}
 </style>
 
 <script>/* Vercel Web Analytics: only on the Vercel deployment */
@@ -1712,6 +1713,14 @@ const ls=document.getElementById('lang');ls.innerHTML=LANGS.map(([k,n])=>`<optio
 ls.addEventListener('change',async()=>{LANG=ls.value;try{localStorage.setItem('lmb-lang',LANG)}catch(e){}applyStatic();if(champs.length)await locNames();if(view&&!AR)view();if(ROUTE!=='test')route()});
 applyStatic();renderQ();live().then(()=>{if(view&&!AR)view();if(ROUTE!=='test')route()});
 const gms=document.querySelectorAll('.emb .gm'),syncG=()=>document.querySelectorAll('.road li').forEach((li,i)=>gms[i]&&gms[i].classList.toggle('on',li.classList.contains('on')));
+// Türkçe büyük harf: CSS "uppercase" Türkçede i'yi İ yapar (MAİN, BUİLD). İngilizce kelimeleri lang="en" ile sarıp I kalmasını sağlarız; Türkçe ekler İ ile kalır (MAIN'İNİ, BUILDLERİM).
+const TRLW=/(^|[^A-Za-zÇĞİÖŞÜçğıöşü])(main|build|tier|draft|counter|skin|item|jungle|support|split|push|carry|poke|burst|combo|ping|roam)/gi;
+function trCaps(root){if(LANG!=='tr'||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const L=[];let n;
+  while((n=w.nextNode())){const el=n.parentElement;if(!el||el.closest('script,style,textarea,[lang="en"]'))continue;TRLW.lastIndex=0;if(!TRLW.test(n.nodeValue))continue;if(getComputedStyle(el).textTransform!=='uppercase')continue;L.push(n)}
+  L.forEach(n=>{const f=document.createDocumentFragment();let last=0,m;const s=n.nodeValue;TRLW.lastIndex=0;
+    while((m=TRLW.exec(s))){const st=m.index+m[1].length;f.append(s.slice(last,st));const sp=document.createElement('span');sp.lang='en';sp.className='trlw';sp.textContent=m[2];f.append(sp);last=st+m[2].length}
+    f.append(s.slice(last));const wr=document.createElement('span');wr.className='trlw';wr.append(f);n.replaceWith(wr)})}
+let TRQ=0;new MutationObserver(()=>{if(LANG!=='tr'||TRQ)return;TRQ=requestAnimationFrame(()=>{TRQ=0;trCaps(document.body)})}).observe(document.body,{childList:true,subtree:true,characterData:true});
 const gmo=new MutationObserver(syncG);document.querySelectorAll('.road li').forEach(li=>gmo.observe(li,{attributes:true,attributeFilter:['class']}));syncG();
 
 // ===== SİTE: ana sayfa, şampiyonlar, şampiyon rehberi, rehberler (hash yönlendirme) =====
