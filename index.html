@@ -2664,9 +2664,10 @@ async function pgChamp(id){
 // yetenek gücüyle ölçeklenmeyen şampiyona AP eşyası yok. Off-meta: şampiyonun asıl buildi dışında bir arketip + uygun rünler.
 const RB={id:'',mode:'',res:null,q:''};
 const RB_MANALESS=new Set('Aatrox Akali Ambessa Belveth Briar DrMundo Garen Gnar Katarina Kennen Kled LeeSin Mordekaiser Naafiri RekSai Renekton Rengar Riven Rumble Sett Shen Shyvana Tryndamere Viego Vladimir Yasuo Yone Zac Zed Zeri Yunara Zaahen'.split(' '));
-const RB_APX=new Set('Kaisa Jax Kayle KogMaw Varus Twitch Corki Ezreal Teemo Shyvana Volibear Warwick Udyr Sion Malphite Nunu Sejuani Zac Amumu Gragas Rammus Diana Ekko Evelynn Fizz Gwen Kassadin Mordekaiser Nidalee Rumble Sylas Akali Kennen Katarina Elise Lillia Fiddlesticks Kayn Galio Belveth Briar'.split(' '));
+// AP ile hiç ölçeklenmeyen şampiyonlar (Furkan 12-18: herhangi bir yeteneği AP ile ölçeklenen şampiyona AP eşyası çıkabilir). Listede olmayan = AP olabilir
+const RB_NOAP=new Set('Aatrox Ambessa Aphelios Ashe Belveth Braum Briar Caitlyn Camille Darius DrMundo Draven Fiora Gangplank Garen Gnar Graves Hecarim Illaoi Irelia JarvanIV Jayce Jhin Jinx KSante Kalista Kayn Khazix Kindred Kled LeeSin Lucian MasterYi MonkeyKing Naafiri Nilah Nocturne Olaf Ornn Pantheon Poppy Pyke Qiyana Quinn RekSai Renekton Rengar Riven Samira Senna Sett Shen Sivir Skarner Smolder Talon Trundle Tryndamere Urgot Vayne Vi Viego XinZhao Xayah Yasuo Yone Yorick Zed'.split(' '));
 const rbMana=c=>c.pt?/^(mana)$/i.test(c.pt):!RB_MANALESS.has(c.id);
-const rbAP=c=>(c.tags||[]).includes('Mage')||(c.tags||[]).includes('Support')&&c.m>=5||c.m>=6||RB_APX.has(c.id);
+const rbAP=c=>!RB_NOAP.has(c.id);
 const RB_ARCH={ad:{n:'Full AD dövüşçü',cat:['fig'],ks:[8010,8437,8005,9923],sh:[5008,5008,5011],boots:["Plated Steelcaps","Mercury's Treads"]},
   tank:{n:'Full tank',cat:['tank'],ks:[8437,8439,8465,8351],sh:[5007,5001,5011],boots:["Plated Steelcaps","Mercury's Treads"]},
   ap:{n:'Full AP',cat:['mag'],ks:[8112,8229,8128,8214,8230],sh:[5008,5008,5001],boots:["Sorcerer's Shoes","Ionian Boots of Lucidity"],ap:1},
