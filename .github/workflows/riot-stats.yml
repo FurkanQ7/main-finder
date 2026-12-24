@@ -1,8 +1,10 @@
 name: Riot stats (builds + tier list + ARAM)
 
 on:
-  schedule:
-    - cron: '0 6 * * 4'   # every Thursday 06:00 UTC (09:00 Istanbul), the day after patch Wednesday
+  # PAUSED (2026-12-24): waiting for Riot's production key; dev keys expire every 24h and every weekly run failed.
+  # To turn the weekly run back on, remove the # from the two lines below.
+  # schedule:
+  #   - cron: '0 6 * * 4'   # every Thursday 06:00 UTC (09:00 Istanbul), the day after patch Wednesday
   workflow_dispatch:
     inputs:
       mode:
