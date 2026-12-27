@@ -61,14 +61,11 @@ b{font-weight:600}
 .q .n,.big .n{font-family:var(--fb);color:var(--cy);font-size:14px;font-weight:600;letter-spacing:.04em}
 .q h2{margin:8px 0 6px;font-size:clamp(24px,2.8vw,32px);font-family:"Alegreya",Georgia,serif;font-weight:500;text-transform:none}.q .hint{color:var(--mute);margin:0 0 18px}
 .opts{display:grid;grid-template-columns:minmax(0,1fr)!important;gap:8px}
-.opt{all:unset;box-sizing:border-box;display:block;min-height:54px;padding:13px 18px 13px 44px;position:relative;background:rgba(30,35,40,.55);border:1px solid #3c3c41;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
-.opt::before{content:"";position:absolute;left:17px;top:21px;width:9px;height:9px;transform:rotate(45deg);border:1px solid var(--gl);transition:all .15s}
+.opt{all:unset;box-sizing:border-box;display:block;min-height:54px;padding:13px 18px;position:relative;background:rgba(30,35,40,.55);border:1px solid #3c3c41;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
 .opt b{display:block;font-weight:500;font-size:17px}.opt .lt{display:inline;color:var(--g);font-weight:600}.opt span{display:block;color:var(--mute);font-size:15px}
 .opt:hover{border-color:var(--g);background:rgba(200,170,110,.08);box-shadow:0 0 18px rgba(200,170,110,.15)}
-.opt:hover::before{border-color:var(--g);background:var(--g)}
 .opt:focus-visible,.btn:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 .opt[aria-pressed=true]{border-color:var(--cy);background:rgba(10,200,185,.10);box-shadow:inset 0 0 0 1px var(--cy),0 0 20px rgba(10,200,185,.2)}
-.opt[aria-pressed=true]::before{border-color:var(--cy);background:var(--cy);box-shadow:0 0 8px var(--cy)}
 .nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap}
 .btn{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 28px;cursor:pointer;text-align:center;
 font:700 15px/1 var(--fb);letter-spacing:.08em;text-transform:uppercase;color:#1e2328;
@@ -89,7 +86,6 @@ clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12p
 .crest img{position:absolute;inset:6px;width:60px;height:60px;border-radius:50%;object-fit:cover;border:2px solid var(--g)}
 .hd small{display:block;color:var(--mute)}
 .pct{font:400 clamp(30px,4vw,42px) var(--ft);color:var(--cy);text-shadow:0 0 18px rgba(10,200,185,.45)}
-.ico{display:inline-block;vertical-align:-.2em;flex:none}.rico{position:relative;display:inline-flex;margin-right:5px}.rico i{position:absolute;right:-6px;bottom:-4px;background:var(--bg);border-radius:50%;line-height:0;padding:1px}
 .cimg{position:relative;display:inline-grid;place-items:center;border-radius:50%;overflow:hidden;background:#1e2328;border:2px solid var(--gl);flex:none;box-shadow:0 0 0 1px #010a13}.cimg b{font:400 14px var(--ft);color:var(--g)}.cimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cstrip{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.cstrip>span{display:flex;flex-direction:column;align-items:center;gap:4px;width:66px;text-align:center}.cstrip small{font-size:13px;line-height:1.2;color:var(--mute)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{font-size:14px;font-weight:600;padding:3px 10px;background:#1e2328;border:1px solid var(--gl);color:var(--g2);white-space:nowrap}
@@ -133,7 +129,7 @@ html[lang=zh] body,html[lang=ja] body,html[lang=ko] body,html[lang=ar] body{font
 .next{margin-top:24px;padding:22px;border-style:dashed}
 .next ol{margin:8px 0 0;padding-left:20px;color:var(--mute)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
-.card{display:flex!important;flex-direction:column;gap:6px;min-height:150px;padding:16px!important}.card::before{display:none}
+.card{display:flex!important;flex-direction:column;gap:6px;min-height:150px;padding:16px!important}
 .kit{padding:18px;display:flex;flex-direction:column;gap:10px;align-self:start}
 .panel .kit{border:0;padding:0;background:none;clip-path:none}
 .kit input{font:17px var(--fb);padding:10px 12px;border:1px solid var(--gl);background:#1e2328;color:var(--ink);min-height:44px}
@@ -306,10 +302,10 @@ textarea.finput{min-height:90px;resize:vertical;font-size:15px}
 .gt2 .g2c{display:flex;gap:6px;position:relative;padding-top:8px}.gt2 .g2c:before{content:'';position:absolute;top:0;left:17px;right:17px;height:8px;border:1px solid #5b5a56;border-bottom:0}
 @media (max-width:520px){.gt2 .g2r{display:none}.gt2 .g2i{width:48px;height:48px}}
 .gtip.hide{display:none}.gth{display:flex;gap:10px;align-items:center}.gth img,.gth .ph0{width:40px;height:40px;flex:none;border:1px solid #785a28}.gth b{display:block;font-size:15px;color:#f0e6d2}.gth small{color:#c8aa6e}.gtip p{margin:8px 0 0;color:#a09b8c}
-.statf{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px;align-items:center}.sfb{all:unset;box-sizing:border-box;cursor:pointer;padding:5px 10px;font-size:13px;color:var(--mute);border:1px solid rgba(200,170,110,.3);border-radius:3px}.sfb:hover{color:var(--g2)}.sfb.on{color:var(--g2);border-color:var(--cy);background:rgba(10,200,185,.12)}.sfb:focus-visible{outline:2px solid var(--cy)}.mblane svg{vertical-align:-2px}
+.statf{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px;align-items:center}.sfb{all:unset;box-sizing:border-box;cursor:pointer;padding:5px 10px;font-size:13px;color:var(--mute);border:1px solid rgba(200,170,110,.3);border-radius:3px}.sfb:hover{color:var(--g2)}.sfb.on{color:var(--g2);border-color:var(--cy);background:rgba(10,200,185,.12)}.sfb:focus-visible{outline:2px solid var(--cy)}
 .shopcats{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 4px;border-bottom:1px solid rgba(200,170,110,.25)}
 .scb{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:6px;padding:8px 12px;color:var(--mute);font-size:14px;font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px}
-.scb:hover{color:var(--g2)}.scb.on{color:var(--g2);border-bottom-color:#c8aa6e;background:linear-gradient(0deg,rgba(200,170,110,.12),transparent)}.scb .bi{font-size:18px;line-height:1;filter:grayscale(.3)}
+.scb:hover{color:var(--g2)}.scb.on{color:var(--g2);border-bottom-color:#c8aa6e;background:linear-gradient(0deg,rgba(200,170,110,.12),transparent)}
 .scb:focus-visible{outline:2px solid var(--cy)}
 .mbfilt{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}.mbfilt .sbox{flex:1;min-width:220px;max-width:460px}
 .mbct{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.star{all:unset;cursor:pointer;font-size:26px;line-height:1;color:#3c3c41;padding:2px 4px}.star:hover{color:#c8aa6e}.star.on{color:#f0c75e;text-shadow:0 0 10px rgba(240,199,94,.6)}.star:focus-visible{outline:2px solid var(--cy)}
@@ -977,11 +973,11 @@ function finish(){view=finish;
   document.getElementById('quiz').classList.add('hide');document.getElementById('res').classList.remove('hide');
   document.getElementById('hero').innerHTML=`<div class="big" style="--c:${CL[p1.k].col}">
      <div class="n">${t('Oyun tarzına göre sınıf profilin')}</div>
-     <h2 class="cls">${ico(p1.k,40,CL[p1.k].col)} ${combo(P)} ${ico(p2.k,30,CL[p2.k].col)}</h2>
+     <h2 class="cls">${combo(P)}</h2>
      <p>${t('Ana sınıfın {a}, ikinci eğilimin {b}.',{a:'<b>'+cn(p1.k)+'</b>',b:'<b>'+cn(p2.k)+'</b>'})}</p>
 
    </div>`;
-  document.getElementById('dist').innerHTML=P.rank.map(r=>`<div class="row"><span>${ico(r.k,16,CL[r.k].col)} ${cn(r.k)}</span><div class="tr"><i style="width:${r.p}%;background:${CL[r.k].col}"></i></div><b>${pc(r.p)}</b></div>`).join('');
+  document.getElementById('dist').innerHTML=P.rank.map(r=>`<div class="row"><span>${cn(r.k)}</span><div class="tr"><i style="width:${r.p}%;background:${CL[r.k].col}"></i></div><b>${pc(r.p)}</b></div>`).join('');
   document.getElementById('axes').innerHTML=Object.keys(AX).map(k=>{const v=P.ax[k],x=50+v*50;
     return `<div class="ax"><span>${t(AX[k][0])}</span><div class="tr mid"><i style="left:${Math.min(x,50)}%;width:${Math.abs(x-50)}%"></i><u style="left:${x}%"></u></div><span>${t(AX[k][1])}</span></div>`}).join('');
   window.scrollTo({top:0,behavior:'smooth'});
@@ -1327,22 +1323,6 @@ l2.addEventListener('input',e=>{if(e.target.id==='cname')cname=e.target.value});
 document.getElementById('l2go').addEventListener('click',()=>{document.getElementById('res').classList.add('hide');l2.classList.remove('hide');pick=[];si=0;newOrd2();document.querySelectorAll('.road li')[1].classList.add('on');render2();scrollTo({top:0,behavior:'smooth'})});
 
 
-// ===== Kendi çizdiğimiz simgeler (Riot görseli değil) =====
-const IP={
- tank:'<path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="currentColor" opacity=".25"/><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/>',
- fig:'<path d="M5 3l9 9M3 5l2-2M14 12l-2 2 5 5 2-2zM19 3l-9 9M21 5l-2-2M10 12l2 2-5 5-2-2z"/>',
- ass:'<path d="M14 3l7 0 0 7-9 9-4-4z" fill="currentColor" opacity=".25"/><path d="M14 3h7v7l-9 9-4-4zM8 15l-4 4M5 14l5 5"/>',
- mag:'<path d="M12 2l2.4 6.6L21 9l-5.2 4.2L17.6 20 12 16.2 6.4 20l1.8-6.8L3 9l6.6-.4z" fill="currentColor" opacity=".25"/><path d="M12 2l2.4 6.6L21 9l-5.2 4.2L17.6 20 12 16.2 6.4 20l1.8-6.8L3 9l6.6-.4z"/>',
- mar:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/>',
- sup:'<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z" fill="currentColor" opacity=".25"/><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11zM12 9v6M9 12h6"/>',
- T:'<rect x="3" y="3" width="18" height="18" rx="2" opacity=".35"/><path d="M4 20V4h16" stroke-width="3"/>',
- J:'<path d="M12 3l-5 8h3l-4 6h12l-4-6h3z" fill="currentColor" opacity=".25"/><path d="M12 3l-5 8h3l-4 6h12l-4-6h3zM12 17v4"/>',
- M:'<rect x="3" y="3" width="18" height="18" rx="2" opacity=".35"/><path d="M5 19L19 5" stroke-width="3"/>',
- A:'<rect x="3" y="3" width="18" height="18" rx="2" opacity=".35"/><path d="M4 20h16V4" stroke-width="3"/>',
- S:'<path d="M12 3 5 6v5c0 4 3 7.5 7 9 4-1.5 7-5 7-9V6z" fill="currentColor" opacity=".25"/><path d="M12 3 5 6v5c0 4 3 7.5 7 9 4-1.5 7-5 7-9V6zM12 8v7M8.5 11.5h7"/>'};
-const ico=(k,sz=22,col)=>IP[k]?`<svg class="ico" viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${col?` style="color:${col}"`:''}>${IP[k]}</svg>`:'';
-const RICO={Tt:'tank',Ts:'fig',Jf:'mar',Jg:'ass',Mr:'ass',Mc:'mag',A:'mar',Sp:'sup',Sr:'S'};
-const rico=(r,sz=22)=>`<span class="rico">${ico(RL[r][0],sz)}${RICO[r]!==RL[r][0]?`<i>${ico(RICO[r],Math.round(sz*.6))}</i>`:''}</span>`;
 // şampiyon kartı parlaması: ana sınıfın rengi (Riot etiketi)
 const clsVar=c=>{const k=Object.keys(CL).find(k=>CL[k].en===(c.tags||[])[0]);return k?'--cc:'+CL[k].col:''};
 const cimg=(c,sz=44)=>`<span class="cimg" style="width:${sz}px;height:${sz}px" title="${esc(c.name)}"><b>${esc(c.name.replace(/[^A-Za-zÇĞİÖŞÜçğıöşü]/g,'').slice(0,2))}</b><img alt="" loading="lazy" src="${DD}/cdn/${esc(VER)}/img/champion/${esc(c.id)}.png" onerror="imgFb(this)"></span>`;
@@ -1468,7 +1448,7 @@ function resL3(){view=resL3;
     <h2 class="cls" style="font-size:clamp(30px,5vw,48px)">${rn(roles[0])} + ${rn(roles[1])}</h2>
     <p>${t('Güç zamanın: {x}. Son adımda kişisel isteklerinle en uygun 3 şampiyonu seçeceğiz.',{x:'<b>'+t(TMN[tim][0])+'</b>'})}</p>
     <div class="acts" style="margin-top:12px"><button class="btn" id="l4go">${t('Katman 4: kişisel isteklerin')}</button><button class="btn ghost" id="redo3">${t("Katman 3'ü baştan çöz")}</button></div></div>
-   <div class="panel"><h3>${t('Rollere yatkınlığın')}</h3>${rk.map(r=>`<div class="row"><span>${rico(r.k,16)} ${rn(r.k)}</span><div class="tr"><i style="width:${r.p}%;background:var(--cy)"></i></div><b>${pc(r.p)}</b></div>`).join('')}
+   <div class="panel"><h3>${t('Rollere yatkınlığın')}</h3>${rk.map(r=>`<div class="row"><span>${rn(r.k)}</span><div class="tr"><i style="width:${r.p}%;background:var(--cy)"></i></div><b>${pc(r.p)}</b></div>`).join('')}
    <h3 style="margin-top:12px">${t('Güç zamanı')}</h3>${['E','M','L'].map(k=>{const r=grk.find(x=>x.k===k);return `<div class="row"><span>${t(TMN[k][0])}</span><div class="tr"><i style="width:${r.p}%;background:var(--gold)"></i></div><b>${pc(r.p)}</b></div>`}).join('')}
    <p class="data">${t("Sorulara verdiğin cevaplar belirleyici. Katman 1'deki sınıfın da küçük bir etki yapıyor; örneğin nişancı çıkıp gezici sorumlulukları seçtiysen gezici orta ya da gezici destek öne geçer.")}</p></div></div>`;
   scrollTo({top:l3.offsetTop-20,behavior:'smooth'})}
@@ -1708,7 +1688,7 @@ function finalAll(){view=finalAll;
    ${DOD?`<p class="hy" style="margin-top:12px">${t('Arenada saldırıların {p} kadarından kaçtın.',{p:pc(Math.round(DG*100))})} ${DOD==='high'?t('Kaçışın iyi; hareketli şampiyonları biraz öne aldık.'):t('Saldırılardan pek kaçamadın; biraz daha dayanıklı şampiyonları öne aldık.')}</p>`:''}
    <div class="pod">${rows.slice(0,3).map((r,i)=>{const c=r.c,u=cur[c.id];return `<article class="c r${i+1}" style="background:linear-gradient(180deg,rgba(9,13,22,.80),rgba(9,13,22,.96) 55%),url('${DD}/cdn/img/champion/splash/${esc(c.id)}_0.jpg') center top/cover"><span class="rk">${t('{n}. sıra',{n:i+1})}</span>
     <div class="hd">${img(c)}<div><h3 lang="en"><a href="#champion-${esc(c.id)}">${esc(c.name)}</a></h3>${c.title?`<small>${esc(c.title)}</small>`:''}<span class="pct">${pc(pct(r))}</span> <small style="display:inline">${t('uyum')}</small></div></div>
-    <div class="chips">${c.tags.map(tg=>{const ck=Object.keys(CL).find(k=>CL[k].en===tg);return `<span class="chip">${ck?ico(ck,14,CL[ck].col)+' ':''}${esc(ck?cn(ck):tg)}</span>`}).join('')}${RR.filter(r=>roleFit(c,r)>=1).map(r=>`<span class="chip">${rico(r,14)} ${rn(r)}</span>`).join('')||u.lanes.map(l=>`<span class="chip">${ico(l,14)} ${t(LN[l][0])}</span>`).join('')}</div>
+    <div class="chips">${c.tags.map(tg=>{const ck=Object.keys(CL).find(k=>CL[k].en===tg);return `<span class="chip"${ck?` style="color:${CL[ck].col}"`:''}>${esc(ck?cn(ck):tg)}</span>`}).join('')}${RR.filter(r=>roleFit(c,r)>=1).map(r=>`<span class="chip">${rn(r)}</span>`).join('')||u.lanes.map(l=>`<span class="chip">${t(LN[l][0])}</span>`).join('')}</div>
     <ul>${r.why.slice(0,[5,4,3][i]).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
     ${r.cw.length?`<p class="excl" style="margin:0"><b>${t('İsteklerine uyanlar:')}</b> ${r.cw.map(esc).join(', ')}.</p>`:''}
     <div class="stats">${bar(t('Saldırı'),c.a)}${bar(t('Savunma'),c.d)}${bar(t('Büyü'),c.m)}${bar(t('Zorluk'),c.diff)}</div><a class="btn ghost glink" href="#champion-${esc(c.id)}">${t('Rünler, eşyalar ve ipuçları')}</a></article>`}).join('')}</div>
@@ -1756,7 +1736,7 @@ let ROUTE='home',RTOK=0;
 const findC=id=>champs.find(c=>c.id.toLowerCase()===String(id).toLowerCase());
 const lanesOf=c=>(BLD[c.id]&&BLD[c.id].lanes)||(typeof cur!=='undefined'&&cur[c.id]&&cur[c.id].lanes)||[];
 const clsKey=tg=>Object.keys(CL).find(k=>CL[k].en===tg);
-const chipsOf=c=>c.tags.map(tg=>{const k=clsKey(tg);return `<span class="chip">${k?ico(k,14,CL[k].col)+' ':''}${esc(k?cn(k):tg)}</span>`}).join('')+lanesOf(c).map(l=>`<span class="chip">${ico(l,14)} ${t(LN[l][0])}</span>`).join('');
+const chipsOf=c=>c.tags.map(tg=>{const k=clsKey(tg);return `<span class="chip"${k?` style="color:${CL[k].col}"`:''}>${esc(k?cn(k):tg)}</span>`}).join('')+lanesOf(c).map(l=>`<span class="chip">${t(LN[l][0])}</span>`).join('');
 const loadImg=id=>`${DD}/cdn/img/champion/loading/${encodeURIComponent(id)}_0.jpg`;
 const splashImg=id=>`${DD}/cdn/img/champion/splash/${encodeURIComponent(id)}_0.jpg`;
 const waitMsg=()=>`<p class="note" style="margin-top:24px">${t('Veri yükleniyor…')}</p>`;
@@ -1827,7 +1807,7 @@ function bindSearch(inp,box){let sel=0,res=[];
   document.addEventListener('click',e=>{if(!e.target.closest('.sbox'))box.classList.add('hide')});
   inp.addEventListener('focus',()=>{if(inp.value.trim())draw()})}
 
-const featCard=(href,ic,h,p,cta)=>`<a class="fc" href="${href}"><span class="fbg" aria-hidden="true"></span><h3>${h}</h3><p>${p}</p><span class="more">${cta} <i aria-hidden="true">›</i></span></a>`;
+const featCard=(href,h,p,cta)=>`<a class="fc" href="${href}"><span class="fbg" aria-hidden="true"></span><h3>${h}</h3><p>${p}</p><span class="more">${cta} <i aria-hidden="true">›</i></span></a>`;
 /* random, non-chroma skin splash behind each feature card (faint) */
 /* random non-chroma skin splashes: skin lists cached in localStorage, images preloaded in a queue so a page/card gets one instantly */
 let FBG={};try{const o=JSON.parse(localStorage.getItem('mf-skins')||'{}');if(o.v===VER)FBG=o.d||{}}catch(e){}
@@ -1854,22 +1834,22 @@ function pgHome(){
     SITEV.innerHTML=`<section class="hh"><div><p class="kicker">League of Legends</p><h1 lang="en">${t('Main Finder')}</h1>
     <p class="sub">${t('Sana uygun şampiyonu bul, her şampiyonun rünlerini, eşyalarını ve yetenek sırasını öğren.')}</p>
     <div class="acts" style="margin-top:20px;max-width:560px"><a class="btn" href="#test">${t('Main şampiyonunu bul')}</a><a class="btn ghost" href="#champions">${t('Şampiyonlara göz at')}</a></div></div>
-    <div class="panel"><label class="ph" for="hs">${ico('mag',22)} ${t('Şampiyon ara')}</label><div class="sbox"><input id="hs" class="finput" autocomplete="off" placeholder="${ea(t('Şampiyon adı yaz…'))}"><div id="hsr" class="sres hide"></div></div>
+    <div class="panel"><label class="ph" for="hs">${t('Şampiyon ara')}</label><div class="sbox"><input id="hs" class="finput" autocomplete="off" placeholder="${ea(t('Şampiyon adı yaz…'))}"><div id="hsr" class="sres hide"></div></div>
       <p class="note" style="margin:0">${champs.length?t('{n} şampiyon',{n:champs.length})+' · ':''}${t('Rün, eşya ve yetenek resimleri Riot Data Dragon üzerinden gelir.')}</p></div></section>
    ${pchHome()}
-   <div class="feat" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))">${featCard('#test',ico('S',30),t('Main şampiyonunu bul'),t('Oyun tarzını ölçen kısa bir test ve üç mini oyun. Sonunda sana en uygun üç şampiyonu önerir.'),t('Testi başlat'))}
-     ${featCard('#champions',ico('fig',30),t('Şampiyonlar'),t('Her şampiyon için yetenekler, önerilen rünler, eşyalar, yetenek sırası ve ipuçları.'),t('Şampiyonlara göz at'))}
-     ${featCard('#games',ico('S',30),t('Oyunlar'),t('LoL bilgini oynayarak geliştir. İlk oyun: yapay zekâya karşı draft yapıp counter mantığını öğren.'),t('Oyunlara bak'))}
-     ${featCard('#compare',ico('T',30),t('Eşleşme rehberi'),t('Kendi şampiyonunu ve rakibini seç; avantajlarını, dikkat etmen gereken yetenekleri ve maç içi ipuçlarını gör.'),t('Eşleşmeye bak'))}
-     ${featCard('#tiers',ico('A',30),t('Tier listesi'),t('Her koridor ve elo için şu an en güçlü şampiyonlar: kazanma, seçilme ve yasaklanma oranları.'),t('Tier listesine bak'))}
-     ${featCard('#builds',ico('mag',30),t('Buildlerim'),t('Kendi buildini oluştur: şampiyonunu seç, rün, eşya, büyü ve yetenek sırasını istediğin gibi belirle.'),t('Build oluştur'))}</div>`;
+   <div class="feat" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))">${featCard('#test',t('Main şampiyonunu bul'),t('Oyun tarzını ölçen kısa bir test ve üç mini oyun. Sonunda sana en uygun üç şampiyonu önerir.'),t('Testi başlat'))}
+     ${featCard('#champions',t('Şampiyonlar'),t('Her şampiyon için yetenekler, önerilen rünler, eşyalar, yetenek sırası ve ipuçları.'),t('Şampiyonlara göz at'))}
+     ${featCard('#games',t('Oyunlar'),t('LoL bilgini oynayarak geliştir. İlk oyun: yapay zekâya karşı draft yapıp counter mantığını öğren.'),t('Oyunlara bak'))}
+     ${featCard('#compare',t('Eşleşme rehberi'),t('Kendi şampiyonunu ve rakibini seç; avantajlarını, dikkat etmen gereken yetenekleri ve maç içi ipuçlarını gör.'),t('Eşleşmeye bak'))}
+     ${featCard('#tiers',t('Tier listesi'),t('Her koridor ve elo için şu an en güçlü şampiyonlar: kazanma, seçilme ve yasaklanma oranları.'),t('Tier listesine bak'))}
+     ${featCard('#builds',t('Buildlerim'),t('Kendi buildini oluştur: şampiyonunu seç, rün, eşya, büyü ve yetenek sırasını istediğin gibi belirle.'),t('Build oluştur'))}</div>`;
   bindSearch(document.getElementById('hs'),document.getElementById('hsr'));
   fcBg();
 }
 
 
 function tierLine(id){const D=window.MF_TIERS;if(!D)return '';const e=TF.elo,en=(TELO.find(x=>x[0]===e)||TELO[0])[1];
-  const L=TLANE.map(([k,ic,n])=>{const r=((D.lanes[k]||{})[e]||[]).find(x=>x[0]===id);return r?`<a class="ctl" href="#tiers" data-gotier="${k}">${ico(ic,14)} ${t(n)} <span class="tb t${r[1].replace('+','p')}">${r[1]}</span></a>`:''}).join('');
+  const L=TLANE.map(([k,ic,n])=>{const r=((D.lanes[k]||{})[e]||[]).find(x=>x[0]===id);return r?`<a class="ctl" href="#tiers" data-gotier="${k}">${t(n)} <span class="tb t${r[1].replace('+','p')}">${r[1]}</span></a>`:''}).join('');
   return `<p class="ctline"><span>${t('Tier listesi')} (${t(en)}, ${t('Yama {v}',{v:esc(D.patch)})}):</span> ${L||`<span class="muted">${t('Bu elo için listede yok (seçilme oranı %1’in altında).')}</span>`}</p>`}
 
 
@@ -1937,7 +1917,7 @@ function dResult(){const pc=v=>LANG==='tr'?'%'+v:v+'%';const me=DR.side,op=me===
   if(!plan.length)plan.push(t('İki takımın gücü dengeli: koridorlarda hata yapmamak ve görüş kontrolü belirleyici olacak.'));
   const bar=(l,v,mx)=>mx?`<div class="drp"><span>${t(l)}</span><div><i style="width:${Math.round(v/mx*100)}%"></i></div><b>${v}/${mx}</b></div>`:`<div class="drp neg"><span>${t(l)}</span><div></div><b>${v}</b></div>`;
   const nm=id=>esc((findC(id)||{name:id}).name);
-  const mus=E.mu.map(([k,a,b,r,c])=>`<li class="${r==='g'?'good':r==='b'?'bad':''}">${ico(k,14)} <b>${dLaneName(k)}:</b> <span lang="en">${nm(a)}</span> vs <span lang="en">${nm(b)}</span>, ${r==='g'?t('avantaj sende')+' ('+esc(t(CREASON[c]||'')).toLocaleLowerCase(LANG)+')':r==='b'?t('zor eşleşme')+' ('+esc(t(CREASON[c]||'')).toLocaleLowerCase(LANG)+')':t('dengeli')}</li>`).join('');
+  const mus=E.mu.map(([k,a,b,r,c])=>`<li class="${r==='g'?'good':r==='b'?'bad':''}"><b>${dLaneName(k)}:</b> <span lang="en">${nm(a)}</span> vs <span lang="en">${nm(b)}</span>, ${r==='g'?t('avantaj sende')+' ('+esc(t(CREASON[c]||'')).toLocaleLowerCase(LANG)+')':r==='b'?t('zor eşleşme')+' ('+esc(t(CREASON[c]||'')).toLocaleLowerCase(LANG)+')':t('dengeli')}</li>`).join('');
   const W=300,H=110,X=[30,150,270],Y=v=>v.map(n=>H-18-(n/10)*(H-34));const pth=v=>{const y=Y(v);return `M${X[0]},${y[0]} C${X[0]+60},${y[0]} ${X[1]-60},${y[1]} ${X[1]},${y[1]} S${X[2]-60},${y[2]} ${X[2]},${y[2]}`};
   const TM=['Erken oyun','Orta oyun','Geç oyun'];
   return `<div class="panel drres"><div class="drsc"><div><span class="drg g${dGrade(E.score)}">${pc(E.score)}</span><div><h3>${t('Takım kurma başarın: {p}',{p:pc(E.score)})}</h3><p>${t('Rakibin başarısı: {p}',{p:pc(F.score)})} · ${E.score>F.score+4?t('Kâğıt üstünde draftı sen kazandın.'):E.score<F.score-4?t('Kâğıt üstünde rakibin draftı daha iyi.'):t('İki draft kâğıt üstünde başa baş.')}</p></div></div></div>
@@ -1966,12 +1946,12 @@ function pgDraft(){clearTimeout(DRT);
   dDraw();dAi()}
 function dTeam(sd){const me=sd===DR.side;return `<div class="drt ${sd}"><h3>${t(sd==='B'?'Mavi taraf':'Kırmızı taraf')} <small>${me?t('(sen)'):t('(yapay zekâ)')}</small></h3>
   <div class="drbans">${[0,1,2,3,4].map(i=>{const id=DR.bans[sd][i],c=id&&findC(id);return `<span class="drban">${c?cimg(c,30):''}</span>`}).join('')}</div>
-  ${DLN.map(k=>{const id=DR.picks[sd][k],c=id&&findC(id);return `<div class="drs${id?' on':''}">${ico(k,16)}<span class="drsl">${dLaneName(k)}</span>${c?`${cimg(c,34)}<b lang="en">${esc(c.name)}</b>`:''}</div>`}).join('')}</div>`}
+  ${DLN.map(k=>{const id=DR.picks[sd][k],c=id&&findC(id);return `<div class="drs${id?' on':''}"><span class="drsl">${dLaneName(k)}</span>${c?`${cimg(c,34)}<b lang="en">${esc(c.name)}</b>`:''}</div>`}).join('')}</div>`}
 function dHint(open){const op=DR.side==='B'?'R':'B',used=dUsed(),L=open.filter(k=>DR.picks[op][k]);
   if(!L.length)return `<p class="drhint muted">${t('İpucu: Rakip henüz senin boş koridorlarına şampiyon seçmedi. Önce takımına ön saf ve dengeli hasar düşün; son seçimlerde rakibi counterlayabilirsin.')}</p>`;
   if(!DRF.hint)return `<p class="drhint"><button class="btn ghost sm" data-dr="hint">${t('Counter ipucu göster')}</button></p>`;
   return `<div class="drhint">${L.map(k=>{const e=DR.picks[op][k],ec=findC(e)||{name:e},W=((CNT[e]||{w:[]}).w).filter(x=>!used.has(x[0]));
-    return `<p>${ico(k,14)} <b>${dLaneName(k)}:</b> ${t('rakip {c} seçti.',{c:`<span lang="en">${esc(ec.name)}</span>`})} ${W.length?t('Ona karşı güçlü olanlar:')+' '+W.map(x=>{const c=findC(x[0])||{name:x[0]};return `<button class="drhc" data-dc="${ea(x[0])}" data-hl="${k}" title="${ea(t(CREASON[x[1]]||''))}">${esc(c.name)}</button>`}).join(' '):t('Listemizdeki counterları alınmış ya da yasaklanmış.')}</p>`}).join('')}</div>`}
+    return `<p><b>${dLaneName(k)}:</b> ${t('rakip {c} seçti.',{c:`<span lang="en">${esc(ec.name)}</span>`})} ${W.length?t('Ona karşı güçlü olanlar:')+' '+W.map(x=>{const c=findC(x[0])||{name:x[0]};return `<button class="drhc" data-dc="${ea(x[0])}" data-hl="${k}" title="${ea(t(CREASON[x[1]]||''))}">${esc(c.name)}</button>`}).join(' '):t('Listemizdeki counterları alınmış ya da yasaklanmış.')}</p>`}).join('')}</div>`}
 function dGrid(){const g=document.getElementById('drg');if(!g)return;const used=dUsed(),[sd,ty]=DORD[DR.step]||[],my=!DR.done&&sd===DR.side;
   const q=DRF.q.trim();let L=q?matchC(q):champs.slice().sort((a,b)=>a.name.localeCompare(b.name,LANG));const lf=DRF.lane;if(lf)L=L.filter(c=>lanesOf(c).includes(lf));
   g.innerHTML=L.map(c=>{const u=used.has(c.id);return `<button class="drc" data-dc="${ea(c.id)}"${u||!my?' disabled':''}>${cimg(c,52)}<span>${esc(c.name)}</span></button>`}).join('')}
@@ -1982,7 +1962,7 @@ function dDraw(){const b=document.getElementById('drb');if(!b)return;const sc=(d
   b.innerHTML=`<div class="drteams">${dTeam('B')}${dTeam('R')}</div>
    <div class="panel drpick"><p class="drmsg ${my?'my':''}"><b>${t('Adım {n}/{m}',{n:DR.step+1,m:DORD.length})}</b> · ${msg}</p>
    <div class="sbox" style="max-width:420px"><input id="drq" class="finput" autocomplete="off" placeholder="${ea(t('Şampiyon adı yaz…'))}" value="${ea(DRF.q)}"></div>
-   <div class="fbar"><button class="fb" data-dl="" aria-pressed="${!DRF.lane}">${t('Tüm koridorlar')}</button>${DLN.map(k=>`<button class="fb" data-dl="${k}" aria-pressed="${DRF.lane===k}"${ty==='p'&&my&&!open.includes(k)?' disabled':''}>${ico(k,16)} ${dLaneName(k)}</button>`).join('')}</div>
+   <div class="fbar"><button class="fb" data-dl="" aria-pressed="${!DRF.lane}">${t('Tüm koridorlar')}</button>${DLN.map(k=>`<button class="fb" data-dl="${k}" aria-pressed="${DRF.lane===k}"${ty==='p'&&my&&!open.includes(k)?' disabled':''}>${dLaneName(k)}</button>`).join('')}</div>
    ${my&&ty==='p'?dHint(open):''}
    <div id="drg" class="drgrid"></div></div>`;
   dGrid();const g2=document.getElementById('drg');if(g2)g2.scrollTop=sc;const q=document.getElementById('drq');if(q&&DRF.q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
@@ -2000,7 +1980,7 @@ function pgPatch(){
   if(!PCH){SITEV.innerHTML=`<div class="panel" style="margin-top:24px"><p>${t('Yama bilgisi yüklenemedi.')}</p></div>`;return}
   const card=x=>{const c=findC(x[0]);return `<a class="pcc ${x[1]}" href="#champion-${ea(x[0])}">${c?cimg(c,48):''}<div><b lang="en">${esc(c?c.name:x[0])}</b><p>${esc(Lx(x[2]))}</p></div></a>`};
   const grp=(k,h)=>{const L=PCH.champs.filter(x=>x[1]===k);return L.length?`<section class="pgrp"><h3 class="ph ${k}">${k==='b'?'▲':k==='n'?'▼':'◆'} ${h} <small>(${L.length})</small></h3><div class="pccs">${L.map(card).join('')}</div></section>`:''};
-  SITEV.innerHTML=`<div class="top" style="margin-top:clamp(16px,3vw,32px)"><div><h2>${t('Yama {v}',{v:esc(PCH.patch)})}</h2><p>${t('{d} tarihinde yayınlandı',{d:esc(pchDate())})}. ${t('Bu yamada hangi şampiyonların güçlendiği ve zayıfladığının kısa özeti.')}</p></div><a class="btn ghost" href="${ea(PCH.url)}" target="_blank" rel="noopener">${t('Resmi yama notları')} ↗</a></div>
+  SITEV.innerHTML=`<div class="top" style="margin-top:clamp(16px,3vw,32px)"><div><h2>${t('Yama {v}',{v:esc(PCH.patch)})}</h2><p>${t('{d} tarihinde yayınlandı',{d:esc(pchDate())})}. ${t('Bu yamada hangi şampiyonların güçlendiği ve zayıfladığının kısa özeti.')}</p></div><a class="btn ghost" href="${ea(PCH.url)}" target="_blank" rel="noopener">${t('Resmi yama notları')}</a></div>
    ${grp('b',t('Güçlenen şampiyonlar'))}${grp('n',t('Zayıflayan şampiyonlar'))}${grp('a',t('Değişen şampiyonlar'))}
    ${PCH.items.length?`<section class="pgrp"><h3 class="ph">${t('Eşya değişiklikleri')}</h3><div class="pccs">${PCH.items.map(x=>`<div class="pcc ${x[1]}"><div><b>${x[1]==='b'?'▲':x[1]==='n'?'▼':'◆'} ${esc(x[0])}</b><p>${esc(Lx(x[2]))}</p></div></div>`).join('')}</div></section>`:''}
    ${PCH.sys.length?`<section class="pgrp"><h3 class="ph">${t('Diğer önemli değişiklikler')}</h3><ul class="psys">${PCH.sys.map(x=>`<li>${esc(Lx(x))}</li>`).join('')}</ul></section>`:''}
@@ -2013,7 +1993,7 @@ let TF={lane:'top',elo:'emerald',sort:''};try{Object.assign(TF,JSON.parse(localS
 function pgTiers(){const D=window.MF_TIERS;
   if(!D){SITEV.innerHTML=`<div class="panel" style="margin-top:24px"><p>${t('Tier verisi yüklenemedi.')}</p></div>`;return}
   SITEV.innerHTML=`<div class="top" style="margin-top:clamp(16px,3vw,32px)"><div><h2>${t('Tier listesi')}</h2><p>${t('Koridorunu ve elonu seç; o koridorda şu an en güçlü şampiyonları gör.')}</p></div></div>
-   <div class="fbar" role="group" aria-label="${ea(t('Koridor'))}">${TLANE.map(([k,ic,n])=>`<button class="fb" data-tl="${k}" aria-pressed="${TF.lane===k}">${ico(ic,18)} ${t(n)}</button>`).join('')}</div>
+   <div class="fbar" role="group" aria-label="${ea(t('Koridor'))}">${TLANE.map(([k,ic,n])=>`<button class="fb" data-tl="${k}" aria-pressed="${TF.lane===k}">${t(n)}</button>`).join('')}</div>
    <div class="tlbar"><label for="telo">${t('Elo')}</label><select id="telo" class="finput">${TELO.map(([k,n])=>`<option value="${k}"${TF.elo===k?' selected':''}>${t(n)}</option>`).join('')}</select>
      <span class="note">${t('Yama {v} · güncelleme {d}',{v:esc(D.patch),d:esc(D.date)})}</span></div>
    <div id="tlist"></div>
@@ -2042,7 +2022,7 @@ async function pgCompare(arg){const tok=RTOK;const ids=(arg||'').split('-').filt
   const go2=(a,b,l)=>{go('#compare'+(a?'-'+a:'')+(b?'-'+b:'')+(a&&b&&l?'-'+l:''))};
   SITEV.innerHTML=`<div class="top" style="margin-top:clamp(16px,3vw,32px)"><div><h2>${t('Eşleşme rehberi')}</h2><p>${t('Kendi şampiyonunu ve koridordaki rakibini seç: kısa avantaj ve dezavantajları, dikkat etmen gereken yetenekleri ve maç içinde uygulayacağın ipuçlarını gör.')}</p></div></div>
    <div class="cpicks"><div><span class="cpl">${t('Senin şampiyonun')}</span>${cmpPicker('cpa',A?A.name:'',t('Şampiyon adı yaz…'))}</div><button class="btn ghost sm" id="cswap" title="${ea(t('Yer değiştir'))}" aria-label="${ea(t('Yer değiştir'))}">⇄</button><div><span class="cpl">${t('Rakibin')}</span>${cmpPicker('cpb',B?B.name:'',t('Şampiyon adı yaz…'))}</div></div>
-   ${A&&B&&A.id!==B.id?(()=>{const lc=LQ?LQ[1]:muLane(A,B);return `<div class="mulane"><span class="cpl">${t('Hangi koridorda karşılaşıyorsunuz?')}</span><div class="fbar" role="group" aria-label="${ea(t('Koridor'))}" style="margin-top:4px">${TLANE.map(([k,ic,n])=>`<button class="fb" data-mul="${k}" aria-pressed="${lc===ic}">${ico(ic,18)} ${t(n)}</button>`).join('')}</div></div>`})():''}
+   ${A&&B&&A.id!==B.id?(()=>{const lc=LQ?LQ[1]:muLane(A,B);return `<div class="mulane"><span class="cpl">${t('Hangi koridorda karşılaşıyorsunuz?')}</span><div class="fbar" role="group" aria-label="${ea(t('Koridor'))}" style="margin-top:4px">${TLANE.map(([k,ic,n])=>`<button class="fb" data-mul="${k}" aria-pressed="${lc===ic}">${t(n)}</button>`).join('')}</div></div>`})():''}
    <div id="cmpb">${A&&B?waitMsg():`<p class="note">${t('Eşleşmeyi görmek için kendi şampiyonunu ve rakibini seç.')}</p>`}</div>`;
   const bindP=(inp,box,side)=>{let res=[];const draw=()=>{res=matchC(inp.value).slice(0,8);box.innerHTML=res.map(c=>`<a href="#" data-pk="${ea(c.id)}">${cimg(c,32)}<span><b>${esc(c.name)}</b></span></a>`).join('');box.classList.toggle('hide',!res.length)};
     inp.addEventListener('input',draw);inp.addEventListener('focus',()=>{if(inp.value)inp.select()});
@@ -2095,7 +2075,7 @@ async function pgCompare(arg){const tok=RTOK;const ids=(arg||'').split('-').filt
   const D=window.MF_TIERS,e=TF.elo,en=(TELO.find(x=>x[0]===e)||TELO[0])[1];
   const tc=(id,k)=>{const r=D&&((D.lanes[k]||{})[e]||[]).find(x=>x[0]===id);return r?`<span class="tb t${r[1].replace('+','p')}">${r[1]}</span> <small>${LANG==='tr'?'%'+r[2].toFixed(1):r[2].toFixed(1)+'%'}</small>`:'<span class="muted">–</span>'};
   const tl=TLANE.filter(([k])=>D&&[A.id,B.id].some(id=>((D.lanes[k]||{})[e]||[]).some(x=>x[0]===id)));
-  const tiers=tl.length?`<table class="ctt"><thead><tr><th>${t('Koridor')}</th><th lang="en">${esc(A.name)}</th><th lang="en">${esc(B.name)}</th></tr></thead><tbody>${tl.map(([k,ic,n])=>`<tr><td><a href="#tiers" data-gotier="${k}">${ico(ic,14)} ${t(n)}</a></td><td>${tc(A.id,k)}</td><td>${tc(B.id,k)}</td></tr>`).join('')}</tbody></table>`:`<p class="note">${t('İkisi de bu elonun tier listesinde yok.')}</p>`;
+  const tiers=tl.length?`<table class="ctt"><thead><tr><th>${t('Koridor')}</th><th lang="en">${esc(A.name)}</th><th lang="en">${esc(B.name)}</th></tr></thead><tbody>${tl.map(([k,ic,n])=>`<tr><td><a href="#tiers" data-gotier="${k}">${t(n)}</a></td><td>${tc(A.id,k)}</td><td>${tc(B.id,k)}</td></tr>`).join('')}</tbody></table>`:`<p class="note">${t('İkisi de bu elonun tier listesinde yok.')}</p>`;
   // build özeti
   const bsum=(c,b,its)=>{if(!b)return `<p class="note">${t('Build bilgisi yok.')}</p>`;const R=Array.isArray(b.runes)?b.runes[0]:b.runes,k=rn(R.ks);
     return `<div class="cbs"><div class="ru ks">${k.ic?`<img alt="" src="${DD}/cdn/img/${esc(k.ic)}" onerror="${hideImg}">`:''}<span>${esc(k.n)}</span></div>
@@ -2449,7 +2429,7 @@ async function dRound(i){const id=DLY.ans[i],c=findC(id),R=DLY.r[i];if(!c)return
   else if(!(i===2&&R.cw))body+=inpH;
   else body+=`<p class="note" style="margin:6px 0 0">${t('Tek hakkın var: kostümü seç.')}</p>`;
   return `<div class="panel dlyp"><h3>${i+1}/3 · ${head}</h3>${clue}${body}${R.done?`<button class="btn sm" data-dly="next">${i<2?t('Sonraki tur'):t('Sonucu gör')} ›</button>`:''}</div>`}
-function dShare(){const n=dNum(DLY.day);const L=DLY.r.map((R,i)=>{const n=R.g.length;return ['🛠','⚔','🎨'][i]+' '+(R.won?(n===1?'🟩':'🟥'.repeat(Math.min(n-1,12))+(n>13?'…':'')+'🟩')+' '+n:'🏳')+(i===2&&R.cw?' · 👗'+(R.sk?'✅':'❌'):'')});
+function dShare(){const n=dNum(DLY.day);const L=DLY.r.map((R,i)=>{const n=R.g.length;return (i+1)+'. '+(R.won?(n===1?'🟩':'🟥'.repeat(Math.min(n-1,12))+(n>13?'…':'')+'🟩')+' '+n:'🟥')+(i===2&&R.cw?' · '+t('Kostüm')+' '+(R.sk?'🟩':'🟥'):'')});
   return `Main Finder ${t('Günlük')} #${n} · ${DLY.r.filter(x=>x.won).length}/3\n`+L.join('\n')+'\nmain-finder.vercel.app/daily'}
 window.mfDaily=()=>DLY;
 async function pgDaily(){const tok=RTOK;if(!champs.length){SITEV.innerHTML=waitMsg();return}
@@ -2458,7 +2438,7 @@ async function pgDaily(){const tok=RTOK;if(!champs.length){SITEV.innerHTML=waitM
   const top=`${crumb}<div class="top"><div><h2>${t('Günlük Meydan Okuma')}${DLY.practice?` <small class="muted">(${t('Pratik')})</small>`:` <small class="muted">#${dNum(DLY.day)}</small>`}</h2><p>${t('Her gün herkese aynı 3 kısa bulmaca: buildden, counterlardan ve kostümden şampiyonu bul. Tahmin hakkı sınırsız; ne kadar az denemede bulursan o kadar iyi.')}</p></div></div>`;
   let html='';
   if(DLY.cur>=3){const st=dlyStats(),won=DLY.r.filter(x=>x.won).length;
-    html=`<div class="panel dlyend"><h3>${t('Bugünün sonucu: {n}/3',{n:won})}</h3><div class="dlyrow">${DLY.r.map((R,i)=>{const c=findC(DLY.ans[i]);return `<a href="#champion-${ea(c.id)}" class="${R.won?'ok':'no'}">${cimg(c,48)}<span lang="en">${esc(c.name)}</span><small>${R.won?t('{n} deneme',{n:R.g.length}):'✗'}${i===2&&R.cw?' · 👗'+(R.sk?'✓':'✗'):''}</small></a>`}).join('')}</div>
+    html=`<div class="panel dlyend"><h3>${t('Bugünün sonucu: {n}/3',{n:won})}</h3><div class="dlyrow">${DLY.r.map((R,i)=>{const c=findC(DLY.ans[i]);return `<a href="#champion-${ea(c.id)}" class="${R.won?'ok':'no'}">${cimg(c,48)}<span lang="en">${esc(c.name)}</span><small>${R.won?t('{n} deneme',{n:R.g.length}):'✗'}${i===2&&R.cw?' · '+t('Kostüm')+' '+(R.sk?'✓':'✗'):''}</small></a>`}).join('')}</div>
      <pre class="dlysh">${esc(dShare())}</pre><div class="acts"><button class="btn sm" data-dly="copy">${t('Sonucu kopyala')}</button><button class="btn ghost sm" data-dly="practice">${t('Pratik yap (rastgele)')}</button>${DLY.practice?`<button class="btn ghost sm" data-dly="today">${t('Günün bulmacasına dön')}</button>`:''}</div>
      ${DLY.practice?'':`<p class="dlyst"><span><b>${st.played}</b>${t('Oynanan gün')}</span><span><b>${st.streak}</b>${t('Seri')}</span><span><b>${st.best}</b>${t('En iyi seri')}</span></p><p class="note" id="dlycd"></p>`}</div>`}
   else{html=`<div class="dlysteps">${[0,1,2].map(i=>`<span class="${i===DLY.cur?'on':DLY.r[i].done?(DLY.r[i].won?'ok':'no'):''}">${i+1}</span>`).join('')}</div>`+await dRound(DLY.cur)}
@@ -2483,10 +2463,10 @@ async function pgDaily(){const tok=RTOK;if(!champs.length){SITEV.innerHTML=waitM
 }
 
 // ----- oyunlar -----
-const GAMES=[{href:'#daily',ic:'mag',h:'Günlük Meydan Okuma',p:'Her gün yeni 3 kısa bulmaca: buildden, counterlardan ve kostümden şampiyonu bul. Serini koru, sonucunu paylaş.',tags:['Günlük','2-3 dk']},{href:'#draft',ic:'S',h:'Draft Koçu Oyunu',p:'Yapay zekâya karşı gerçek maçtaki sırayla yasakla ve seç. Rakibin şampiyonlarına karşı counter bul; sonunda takımının yüzde kaç iyi olduğunu gör.',tags:['Counter','Draft']},{href:'#random',ic:'ass',h:'ARAM Random Build',p:'ARAM’da oynayacağın şampiyonu seç; off-meta ya da tamamen rastgele rünler ve 1 bot + 5 eşyalık bir build al.',tags:['ARAM','Eğlence']}];
+const GAMES=[{href:'#daily',h:'Günlük Meydan Okuma',p:'Her gün yeni 3 kısa bulmaca: buildden, counterlardan ve kostümden şampiyonu bul. Serini koru, sonucunu paylaş.',tags:['Günlük','2-3 dk']},{href:'#draft',h:'Draft Koçu Oyunu',p:'Yapay zekâya karşı gerçek maçtaki sırayla yasakla ve seç. Rakibin şampiyonlarına karşı counter bul; sonunda takımının yüzde kaç iyi olduğunu gör.',tags:['Counter','Draft']},{href:'#random',h:'ARAM Random Build',p:'ARAM’da oynayacağın şampiyonu seç; off-meta ya da tamamen rastgele rünler ve 1 bot + 5 eşyalık bir build al.',tags:['ARAM','Eğlence']}];
 function pgGames(){
   SITEV.innerHTML=`<div class="top" style="margin-top:clamp(16px,3vw,32px)"><div><h2>${t('Oyunlar')}</h2><p>${t('LoL bilgini oynayarak geliştir. Her oyun oyunun farklı bir mantığını öğretir.')}</p></div></div>
-   <div class="feat" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))">${GAMES.map(g=>featCard(g.href,ico(g.ic,30),t(g.h),t(g.p)+`<span class="gtags">${g.tags.map(x=>`<b>${esc(t(x))}</b>`).join('')}</span>`,t('Oyna'))).join('')}</div>
+   <div class="feat" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))">${GAMES.map(g=>featCard(g.href,t(g.h),t(g.p)+`<span class="gtags">${g.tags.map(x=>`<b>${esc(t(x))}</b>`).join('')}</span>`,t('Oyna'))).join('')}</div>
    <p class="note" style="margin-top:18px">${t('Yeni oyunlar yakında eklenecek.')}</p>`;fcBg()}
 
 // ----- şampiyon listesi -----
@@ -2502,8 +2482,8 @@ function pgChamps(){
   SITEV.innerHTML=`<div style="margin-top:clamp(16px,3vw,32px)">${modeBar()}</div><div class="top" style="margin-top:10px"><div><h2>${t('Şampiyonlar')}${AR?' <span lang="en">· ARAM</span>':''}</h2><p>${AR?t('ARAM modu: bir şampiyona tıkla, ARAM için önerilen rünleri, eşyaları ve yetenek sırasını gör.'):t('Bir şampiyona tıkla: yeteneklerini, önerilen rünleri, eşyaları ve yetenek sırasını gör.')}</p></div>${AR?'':`<a class="btn ghost" href="#compare">${t('Eşleşme rehberi')}</a>`}</div>
    ${AR&&!aramHas()?`<p class="why">${t('ARAM buildleri Riot API ile topladığımız gerçek ARAM maçlarından gelecek. Riot’tan veri anahtarımızın onayını bekliyoruz.')}</p>`:''}
    <div class="sbox" style="margin-top:18px;max-width:560px"><input id="cq" class="finput" autocomplete="off" placeholder="${ea(t('Şampiyon adı yaz…'))}" value="${ea(CF.q)}"></div>
-   <div class="fbar" role="group" aria-label="${ea(t('Sınıf'))}"><button class="fb" data-cls="" aria-pressed="${!CF.cls}">${t('Hepsi')}</button>${Object.keys(CL).map(k=>`<button class="fb" data-cls="${k}" aria-pressed="${CF.cls===k}">${ico(k,16,CL[k].col)} ${esc(cn(k))}</button>`).join('')}</div>
-   <div class="fbar lfbar${AR?' hide':''}" role="group" aria-label="${ea(t('Koridor'))}"><button class="fb" data-lane="" aria-pressed="${!CF.lane}">${t('Tüm koridorlar')}</button>${['T','J','M','A','S'].map(k=>`<button class="fb" data-lane="${k}" aria-pressed="${CF.lane===k}">${ico(k,16)} ${t(k==='A'?'Alt koridor':LN[k][0])}</button>`).join('')}</div>
+   <div class="fbar" role="group" aria-label="${ea(t('Sınıf'))}"><button class="fb" data-cls="" aria-pressed="${!CF.cls}">${t('Hepsi')}</button>${Object.keys(CL).map(k=>`<button class="fb" data-cls="${k}" aria-pressed="${CF.cls===k}" style="color:${CL[k].col}">${esc(cn(k))}</button>`).join('')}</div>
+   <div class="fbar lfbar${AR?' hide':''}" role="group" aria-label="${ea(t('Koridor'))}"><button class="fb" data-lane="" aria-pressed="${!CF.lane}">${t('Tüm koridorlar')}</button>${['T','J','M','A','S'].map(k=>`<button class="fb" data-lane="${k}" aria-pressed="${CF.lane===k}">${t(k==='A'?'Alt koridor':LN[k][0])}</button>`).join('')}</div>
    <div id="cgr" class="tgrid"></div>`;
   const draw=()=>{const q=CF.q.trim();let L=q?matchC(q):champs.slice().sort((a,b)=>a.name.localeCompare(b.name,LANG));
     if(CF.cls)L=L.filter(c=>c.tags.includes(CL[CF.cls].en));
@@ -2596,7 +2576,7 @@ async function pgChamp(id){
   const LS=AR||!b?[]:[...new Set([...(b.lanes||[]),...lanesAll(c)])].filter(x=>laneOf(x)),main=(b&&b.lanes&&b.lanes[0])||LS[0];
   const sel=LS.includes(CHLANE[c.id])?CHLANE[c.id]:main;let laneMiss=false;
   if(b&&sel!==main){if(b.byLane&&b.byLane[sel])b={...b,...b.byLane[sel]};else laneMiss=true}
-  const laneBar=LS.length>1?`<div class="panel clane"><h3 class="ph">${t('Koridor')}</h3><div class="fbar">${LS.map(x=>`<button class="fb" data-chl="${x}" aria-pressed="${x===sel}">${ico(x,16)} ${t(laneOf(x))}</button>`).join('')}</div>${laneMiss?`<p class="note" style="margin:8px 0 0">${t('{l} için ayrı build henüz yok. Riot API verisi gelince bu koridorun gerçek maçlardan derlenmiş buildi burada çıkacak. Şimdilik aşağıda {m} buildi var.',{l:t(laneOf(sel)),m:t(laneOf(main))})}</p>`:''}</div>`:'';
+  const laneBar=LS.length>1?`<div class="panel clane"><h3 class="ph">${t('Koridor')}</h3><div class="fbar">${LS.map(x=>`<button class="fb" data-chl="${x}" aria-pressed="${x===sel}">${t(laneOf(x))}</button>`).join('')}</div>${laneMiss?`<p class="note" style="margin:8px 0 0">${t('{l} için ayrı build henüz yok. Riot API verisi gelince bu koridorun gerçek maçlardan derlenmiş buildi burada çıkacak. Şimdilik aşağıda {m} buildi var.',{l:t(laneOf(sel)),m:t(laneOf(main))})}</p>`:''}</div>`:'';
   SITEV.innerHTML=`<p class="crumb"><a href="#champions">${t('Şampiyonlar')}</a> <i aria-hidden="true">›</i> ${esc(c.name)}</p>${modeBar()}
    <section class="cban" style="background-image:url('${splashImg(c.id)}')"><div class="cbi">
      <h1>${esc(c.name)}</h1>${c.title?`<p class="ctitle">${esc(c.title)}</p>`:''}<div class="chips">${chipsOf(c)}</div>${AR?'':tierLine(c.id)}${pchBanner(c.id)}${AR?'':`<p style="margin:12px 0 0"><a class="btn ghost sm" href="#compare-${ea(c.id)}">${t('Bir rakibe karşı eşleşme ipuçları')}</a></p>`}
@@ -2822,8 +2802,8 @@ function pgBuilds(){mbLoad();
   SITEV.innerHTML=`<div class="top" style="margin-top:clamp(16px,3vw,32px)"><div><h2>${t('Buildlerim')}</h2><p>${t('Bir şampiyon seç; rünlerini, eşyalarını, büyülerini ve yetenek sırasını kendin belirle.')}</p></div>
     <a class="btn" href="#build-new">${t('Yeni build oluştur')}</a></div>
     ${MBMEM.length?`<div class="mbfilt"><div class="sbox"><input id="mbq" class="finput" autocomplete="off" placeholder="${ea(t('Şampiyon ya da build adıyla ara…'))}" value="${ea(MBFILT.q)}"></div>
-      <button class="fb" id="mbfav" aria-pressed="${MBFILT.fav}">★ ${t('Sadece favoriler')}</button></div>
-      <div class="fbar" id="mblf" role="group" aria-label="${ea(t('Koridor'))}" style="margin-top:8px">${TLANE.map(([,ic,n])=>`<button class="fb" data-ml="${ic}" aria-pressed="${MBFILT.lane===ic}">${ico(ic,18)} ${t(n)}</button>`).join('')}</div>`:''}
+      <button class="fb" id="mbfav" aria-pressed="${MBFILT.fav}">${t('Sadece favoriler')}</button></div>
+      <div class="fbar" id="mblf" role="group" aria-label="${ea(t('Koridor'))}" style="margin-top:8px">${TLANE.map(([,ic,n])=>`<button class="fb" data-ml="${ic}" aria-pressed="${MBFILT.lane===ic}">${t(n)}</button>`).join('')}</div>`:''}
     <div id="mbl" class="mbl"></div>
     <p class="note">${t('Buildlerin yalnızca bu tarayıcıda saklanır. Tarayıcı verilerini silersen kaybolur.')}</p>`;
   const draw=()=>{const box=document.getElementById('mbl');if(!MBMEM.length){box.innerHTML=`<div class="panel"><p class="note" style="margin:0">${t('Henüz bir buildin yok. İlk buildini oluşturmak için yukarıdaki düğmeye bas.')}</p></div>`;return}
@@ -2842,7 +2822,7 @@ function pgBuilds(){mbLoad();
     pgBuilds()});
 }
 function mbCard(b){const c=findC(b.champ)||{id:b.champ,name:b.champ||'?'};const its=b.items.filter(Boolean);const f=metaFit(b);
-  return `<div class="panel mbc${b.fav?' fav':''}"><div class="mbct"><a class="mbh" href="#build-${ea(b.id)}">${cimg(c,56)}<div><b>${esc(b.name||t('İsimsiz build'))}</b><small><span lang="en">${esc(c.name)}</span>${b.lane&&laneOf(b.lane)?` · <span class="mblane">${ico(b.lane,14)} ${t(laneOf(b.lane))}</span>`:''}</small>${fitBadge(f)}</div></a>
+  return `<div class="panel mbc${b.fav?' fav':''}"><div class="mbct"><a class="mbh" href="#build-${ea(b.id)}">${cimg(c,56)}<div><b>${esc(b.name||t('İsimsiz build'))}</b><small><span lang="en">${esc(c.name)}</span>${b.lane&&laneOf(b.lane)?` · <span class="mblane">${t(laneOf(b.lane))}</span>`:''}</small>${fitBadge(f)}</div></a>
     <button class="star${b.fav?' on':''}" data-fav="${ea(b.id)}" aria-pressed="${!!b.fav}" aria-label="${ea(t('Favori'))}" title="${ea(t('Favori'))}">★</button></div>
    <div class="irow mini">${its.map(x=>`<div class="it" title="${ea(x.name)}">${sqImg(x,32)}<span>${esc(x.name)}</span></div>`).join('')||`<span class="note">${t('Eşya seçilmedi')}</span>`}</div>
    <div class="acts"><a class="btn ghost" href="#build-${ea(b.id)}">${t('Düzenle')}</a><button class="btn ghost" data-dup="${ea(b.id)}">${t('Kopyala')}</button><button class="btn ghost" data-del="${ea(b.id)}">${t('Sil')}</button></div></div>`}
@@ -2904,7 +2884,7 @@ async function pgBuild(arg){const tok=RTOK;const L=mbLoad();
     SITEV.innerHTML=`<p class="crumb"><a href="#builds">${t('Buildlerim')}</a> <i aria-hidden="true">›</i> ${esc(MB.name||(isNew?t('Yeni build'):t('İsimsiz build')))}</p>
      <div class="panel mbtop">${c?`<div class="mbsel">${cimg(c,64)}<div><b lang="en">${esc(c.name)}</b>${c.title?`<small>${esc(c.title)}</small>`:''}<button class="lnk" data-act="chg">${t('Şampiyonu değiştir')}</button></div></div>`:''}
       ${c?`<label class="ph" for="mbn" style="margin-top:12px">${t('Build adı')}</label><input id="mbn" class="finput" maxlength="40" value="${ea(MB.name)}" placeholder="${ea(t('Örneğin: Agresif orta build'))}">
-       <p class="ph" style="margin-top:12px">${t('Bu build hangi koridor için?')}</p><div class="fbar" role="group" aria-label="${ea(t('Koridor'))}" style="margin-top:6px">${TLANE.map(([,ic,n])=>`<button class="fb" data-lane="${ic}" aria-pressed="${MB.lane===ic}">${ico(ic,18)} ${t(n)}</button>`).join('')}</div>${laneWarn(c)}`:''}
+       <p class="ph" style="margin-top:12px">${t('Bu build hangi koridor için?')}</p><div class="fbar" role="group" aria-label="${ea(t('Koridor'))}" style="margin-top:6px">${TLANE.map(([,ic,n])=>`<button class="fb" data-lane="${ic}" aria-pressed="${MB.lane===ic}">${t(n)}</button>`).join('')}</div>${laneWarn(c)}`:''}
       ${!c?`<label class="ph" for="mbs">${t('Önce bir şampiyon seç')}</label><div class="sbox"><input id="mbs" class="finput" autocomplete="off" placeholder="${ea(t('Şampiyon adı yaz…'))}"></div><div id="mbsr" class="tgrid mbgrid"></div>`:''}</div>
      ${c?edBody(D,c):''}`;
     bind();};
@@ -2937,7 +2917,7 @@ async function pgBuild(arg){const tok=RTOK;const L=mbLoad();
       <h4 class="muh">${t('Başlangıç')}</h4><div class="mslots">${[0,1,2].map(i=>slot(MB.start[i],i,'st')).join('')}</div>
       <h4 class="muh" style="margin-top:12px">${t('Tam build (6 eşya)')}</h4><div class="mslots">${MB.items.map((x,i)=>slot(x,i,'it')).join('')}</div>${statBox(MB.items.map(x=>x&&(D.it.list.find(z=>z.name===x.name)||x)))}
       <div class="sbox" style="margin-top:14px;max-width:460px"><input id="miq" class="finput" autocomplete="off" placeholder="${ea(t('Eşya ara…'))}" value="${ea(MBQ)}"></div>
-      <div class="shopcats" id="mif" role="tablist">${['all',...ICATS].map(k=>`<button class="scb${MBF===k?' on':''}" role="tab" aria-selected="${MBF===k}" data-f="${k}">${CL[k]?ico(k,22,CL[k].col):k==='all'?'<svg class="bi" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="none" stroke="#c8aa6e" stroke-width="1.6"/></svg>':k==='boots'?'<svg class="bi" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 3h6v9l6 4v4H5v-3l3-2Z" fill="none" stroke="#c8aa6e" stroke-width="1.6" stroke-linejoin="round"/></svg>':'<svg class="bi" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10 3h4v5l4 7a4 4 0 0 1-3.5 6h-5A4 4 0 0 1 6 15l4-7Z" fill="none" stroke="#c8aa6e" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.5 15h9" stroke="#e84057" stroke-width="1.6"/></svg>'}<span>${CL[k]?esc(cn(k)):k==='boots'?t('Botlar'):k==='all'?t('Tümü'):t('Başlangıç')}</span></button>`).join('')}</div>
+      <div class="shopcats" id="mif" role="tablist">${['all',...ICATS].map(k=>`<button class="scb${MBF===k?' on':''}" role="tab" aria-selected="${MBF===k}" data-f="${k}"><span>${CL[k]?esc(cn(k)):k==='boots'?t('Botlar'):k==='all'?t('Tümü'):t('Başlangıç')}</span></button>`).join('')}</div>
       ${D.it.list.some(x=>x.tg)?`<div class="statf" role="group" aria-label="${ea(t('Özelliğe göre filtrele'))}">${STATF.map(([k,n])=>`<button class="sfb${MBSF.has(k)?' on':''}" data-sf="${k}" aria-pressed="${MBSF.has(k)}">${t(n)}</button>`).join('')}${MBSF.size?`<button class="lnk" data-sf="clr">${t('Filtreleri temizle')}</button>`:''}</div>`:''}
       <div id="mil" class="mil"></div>${D.it.list.length&&!D.it.list[0].ok?`<p class="note">${t('Eşya resimleri ve tam liste Riot Data Dragon’dan gelir; şu an önerilen buildlerdeki eşyalar gösteriliyor.')}</p>`:''}</div>
      ${(()=>{const f=metaFit(MB);return f?`<div class="panel full"><div class="mbbar"><h3 class="ph" style="margin:0">${t('Meta ile karşılaştırma')}</h3>${fitBadge(f)}</div>
