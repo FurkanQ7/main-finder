@@ -1,6 +1,9 @@
 {
+  "functions": {
+    "api/render.js": { "includeFiles": "{index.html,data/**}" }
+  },
   "rewrites": [
     { "source": "/:p*/data/:f", "destination": "/data/:f" },
-    { "source": "/:path*", "destination": "/index.html" }
+    { "source": "/:path*", "destination": "/api/render?p=:path*" }
   ]
 }
